@@ -1,0 +1,49 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "InkSync.Core", "InkSync.Core", "{954B8CA8-669A-4D97-83DE-E41BF3456546}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InkSync.Domain", "InkSync.Core\InkSync.Domain\InkSync.Domain.csproj", "{FB622980-3D6F-4B34-BC10-427EFA5C977D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InkSync.Application", "InkSync.Core\InkSync.Application\InkSync.Application.csproj", "{F08961A3-83FC-4C0B-A33D-F42FA26192D9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "InkSync.Infrastructure\Infrastructure.csproj", "{6B78C290-504F-4714-AC85-E86073B204C0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "InkSync.Presentation", "InkSync.Presentation", "{9A1774BC-E88B-411A-9FCE-E8F4094C4242}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InkSync.Mvc", "InkSync.Presentation\InkSync.Mvc\InkSync.Mvc.csproj", "{1ACABEA2-E79C-400B-A1FB-46F38DEB65AE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FB622980-3D6F-4B34-BC10-427EFA5C977D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB622980-3D6F-4B34-BC10-427EFA5C977D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB622980-3D6F-4B34-BC10-427EFA5C977D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB622980-3D6F-4B34-BC10-427EFA5C977D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F08961A3-83FC-4C0B-A33D-F42FA26192D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F08961A3-83FC-4C0B-A33D-F42FA26192D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F08961A3-83FC-4C0B-A33D-F42FA26192D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F08961A3-83FC-4C0B-A33D-F42FA26192D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B78C290-504F-4714-AC85-E86073B204C0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B78C290-504F-4714-AC85-E86073B204C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B78C290-504F-4714-AC85-E86073B204C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B78C290-504F-4714-AC85-E86073B204C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1ACABEA2-E79C-400B-A1FB-46F38DEB65AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1ACABEA2-E79C-400B-A1FB-46F38DEB65AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1ACABEA2-E79C-400B-A1FB-46F38DEB65AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1ACABEA2-E79C-400B-A1FB-46F38DEB65AE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FB622980-3D6F-4B34-BC10-427EFA5C977D} = {954B8CA8-669A-4D97-83DE-E41BF3456546}
+		{F08961A3-83FC-4C0B-A33D-F42FA26192D9} = {954B8CA8-669A-4D97-83DE-E41BF3456546}
+		{1ACABEA2-E79C-400B-A1FB-46F38DEB65AE} = {9A1774BC-E88B-411A-9FCE-E8F4094C4242}
+	EndGlobalSection
+EndGlobal

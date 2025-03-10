@@ -1,0 +1,102 @@
+# -----------------
+# General .NET & C# Ignore
+# -----------------
+
+# Build output
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.cache
+*.csproj.user
+*.csproj.vspscc
+*.suo
+*.user
+*.ttf
+*.vscode/
+*.vs/
+*.log
+*.out
+*.nupkg
+*.snupkg
+*.cache
+*.pidb
+*.mdb
+*.ilk
+*.pdb
+*.sdf
+*.opendb
+*.tlog
+*.log
+*.dotCover
+
+# NuGet Packages
+packages/
+!packages/repositories.config
+project.lock.json
+project.assets.json
+
+# ASP.NET MVC & Entity Framework
+App_Data/
+App.publish/
+*.dbmdl
+*.bak
+*.mdf
+*.ldf
+
+# SQL Server local database
+*.mdf
+*.ldf
+
+# Rider & Resharper Files
+.idea/
+*.sln.ide
+*.suo
+*.resharper
+*.DotSettings.user
+
+# -----------------
+# Node.js & React Ignore
+# -----------------
+
+# Node Modules
+node_modules/
+npm-debug.log
+yarn-error.log
+yarn-debug.log
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+# Build output
+build/
+dist/
+.cache/
+out/
+.vite/
+.next/
+*.cache
+
+# Logs & Temp files
+*.log
+*.gz
+*.zip
+*.tar
+*.tgz
+.DS_Store
+Thumbs.db
+
+# Editor / OS files
+.vscode/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+*.idea/
