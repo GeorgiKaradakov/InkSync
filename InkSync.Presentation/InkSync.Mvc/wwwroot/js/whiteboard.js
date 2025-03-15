@@ -3,6 +3,7 @@ import { getSvgPathFromStroke } from "./utils.js";
 
 let isMouseDown = false;
 let color = "#000000";
+let toolUsed = "none";
 let points = [];
 let options = {
   size: 10,
@@ -16,24 +17,48 @@ document.addEventListener("DOMContentLoaded", () => {
   const ctx = canvas.getContext("2d");
 
   setUpColorPicker();
+  checkWhichToolIsInUse();
 
-  canvas.addEventListener("mousedown", (e) => {
+  document.addEventListener("mousedown", (e) => {
     isMouseDown = true;
-    points.push({ x: e.x, y: e.y, pressure: 0.5 });
-  });
+    switch (toolUsed) {
+      case "freehand":
+        points.push({ x: e.x, y: e.y, pressure: 0.5 });
+        break;
 
-  canvas.addEventListener("mouseup", () => {
-    isMouseDown = false;
-    if (points.length == 1) {
-      drawPoints(ctx, points, color, options);
+      default:
+        break;
     }
-    points = [];
   });
 
-  canvas.addEventListener("mousemove", (e) => {
+  document.addEventListener("mouseup", () => {
+    isMouseDown = false;
+
+    switch (toolUsed) {
+      case "freehand":
+        if (points.length == 1) {
+          drawPoints(ctx, points, color, options);
+        }
+        points = [];
+        break;
+
+      default:
+        break;
+    }
+  });
+
+  document.addEventListener("mousemove", (e) => {
     if (isMouseDown) {
-      points.push({ x: e.x, y: e.y, pressure: 0.5 });
-      drawPoints(ctx, points, color, options);
+      switch (toolUsed) {
+        case "freehand":
+          points.push({ x: e.x, y: e.y, pressure: 0.5 });
+          points.push({ x: e.x, y: e.y, pressure: 0.5 });
+          drawPoints(ctx, points, color, options);
+          break;
+
+        default:
+          break;
+      }
     }
   });
 });
@@ -63,5 +88,22 @@ function setUpColorPicker() {
       pickedColorBox.style.backgroundColor = color;
       console.log("New Selected Color:", color);
     }
+  });
+}
+
+function checkWhichToolIsInUse() {
+  const radioButtons = document.querySelectorAll(
+    "#options input[type='radio']",
+  );
+
+  // Attach an event listener to each radio button
+  radioButtons.forEach((radio) => {
+    console.log(radio);
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        toolUsed = radio.value;
+        console.log("Selected Tool:", toolUsed);
+      }
+    });
   });
 }
