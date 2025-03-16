@@ -1,4 +1,7 @@
-export function getSvgPathFromStroke(stroke) {
+import { getStroke } from "https://cdn.skypack.dev/perfect-freehand";
+import { toolOptions } from "./optinsHtml.js";
+
+function getSvgPathFromStroke(stroke) {
   if (!stroke.length) return "";
 
   const d = stroke.reduce(
@@ -12,4 +15,105 @@ export function getSvgPathFromStroke(stroke) {
 
   d.push("Z");
   return d.join(" ");
+}
+
+function setUpSizeControlFreeHand() {
+  const btnIncrease = document.getElementById("btn-inc");
+  const numericInput = document.getElementById("numeric-input");
+  const btnDecrease = document.getElementById("btn-dec");
+
+  const max = 100;
+  const min = 2;
+  const step = 1;
+
+  function updateVal(change) {
+    let currVal = parseInt(numericInput.value) || min;
+    let newVal = currVal + change;
+
+    if (min <= newVal && newVal <= max) numericInput.value = newVal;
+    options.size = numericInput.value;
+  }
+
+  btnIncrease.addEventListener("click", () => {
+    updateVal(step);
+  });
+
+  btnDecrease.addEventListener("click", () => {
+    updateVal(-step);
+  });
+
+  numericInput.addEventListener("change", (e) => {
+    let val = parseInt(e.target.value);
+    if (isNaN(val) || val < min) numericInput.value = min;
+    else if (val > max) numericInput.value = max;
+
+    options.size = numericInput.value;
+  });
+}
+
+export let color = "#000000";
+export let toolUsed = "";
+export let options = {
+  size: 10,
+  thinning: 0.5,
+  smoothing: 0.5,
+  streamline: 0.5,
+};
+
+export function setUpCanvas() {
+  const canvas = document.getElementById("whiteboard-canvas");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  return canvas;
+}
+
+export function drawPoints(ctx, points, color, options) {
+  ctx.fillStyle = color;
+  ctx.fill(new Path2D(getSvgPathFromStroke(getStroke(points, options))));
+}
+
+export function setUpColorPicker() {
+  const colorsContainer = document.getElementById("colors");
+  const pickedColorBox = document.querySelector("#picked-color div");
+
+  colorsContainer.addEventListener("click", (event) => {
+    if (
+      event.target !== colorsContainer &&
+      event.target.classList.contains("rounded-lg")
+    ) {
+      color = window.getComputedStyle(event.target).backgroundColor;
+      pickedColorBox.style.backgroundColor = color;
+    }
+  });
+}
+
+export function checkWhichToolIsInUse() {
+  const radioButtons = document.querySelectorAll(
+    "#options input[type='radio']",
+  );
+  const pickedToolCont = document.getElementById("picked-option-icon");
+  const pickedToolOptions = document.getElementById("picked-tool-options");
+
+  radioButtons.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        toolUsed = radio.value;
+
+        const toolIcon = radio.nextElementSibling.querySelector("img");
+
+        if (toolIcon) {
+          pickedToolCont.innerHTML = "";
+          const clonedIcon = toolIcon.cloneNode(true);
+          clonedIcon.classList.add("w-[35px]", "h-[35px]");
+          pickedToolCont.appendChild(clonedIcon);
+        }
+
+        // show options for the tool
+        pickedToolOptions.innerHTML = toolOptions[toolUsed];
+
+        // set up eventlistenners for different tools
+        if (toolUsed === "freehand") setUpSizeControlFreeHand();
+      }
+    });
+  });
 }
