@@ -112,7 +112,7 @@ export function animateCursor() {
     const trail = cursorTrails[userName];
 
     if (!cursor || trail.length === 0) continue;
-    const delay = 0.5;
+    const delay = 1;
     const delayInd = Math.max(0, trail.length - delay);
     const pos = trail[delayInd];
 
