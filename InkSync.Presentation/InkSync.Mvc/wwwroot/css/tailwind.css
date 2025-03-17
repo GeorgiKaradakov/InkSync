@@ -6,7 +6,6 @@
       "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
-    --color-red-400: oklch(0.704 0.191 22.216);
     --color-red-500: oklch(0.637 0.237 25.331);
     --color-yellow-300: oklch(0.905 0.182 98.111);
     --color-green-400: oklch(0.792 0.209 151.711);
@@ -202,14 +201,8 @@
   .sticky {
     position: sticky;
   }
-  .-top-2 {
-    top: calc(var(--spacing) * -2);
-  }
   .-top-3 {
     top: calc(var(--spacing) * -3);
-  }
-  .top-0 {
-    top: calc(var(--spacing) * 0);
   }
   .top-1 {
     top: calc(var(--spacing) * 1);
@@ -220,9 +213,6 @@
   .top-3 {
     top: calc(var(--spacing) * 3);
   }
-  .top-15 {
-    top: calc(var(--spacing) * 15);
-  }
   .top-\[94\%\] {
     top: 94%;
   }
@@ -232,23 +222,8 @@
   .left-2 {
     left: calc(var(--spacing) * 2);
   }
-  .left-2\/3 {
-    left: calc(2/3 * 100%);
-  }
   .left-3 {
     left: calc(var(--spacing) * 3);
-  }
-  .left-4\/5 {
-    left: calc(4/5 * 100%);
-  }
-  .left-6\/7 {
-    left: calc(6/7 * 100%);
-  }
-  .left-7\/8 {
-    left: calc(7/8 * 100%);
-  }
-  .left-9\/10 {
-    left: calc(9/10 * 100%);
   }
   .left-10\/11 {
     left: calc(10/11 * 100%);
@@ -324,9 +299,6 @@
   }
   .w-\[35px\] {
     width: 35px;
-  }
-  .w-\[50px\] {
-    width: 50px;
   }
   .w-\[60\%\] {
     width: 60%;
@@ -452,9 +424,6 @@
   }
   .bg-purple-500 {
     background-color: var(--color-purple-500);
-  }
-  .bg-red-400 {
-    background-color: var(--color-red-400);
   }
   .bg-red-500 {
     background-color: var(--color-red-500);

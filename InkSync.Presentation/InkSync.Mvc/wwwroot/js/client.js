@@ -51,21 +51,16 @@ connection.on("ReceiveFullBoard", (allStrokes) => {
   changeSize(prevSize);
 });
 
-connection.on("ReceiveMouseCoordiantes", (userName, mx, my) => {
-  console.log(userName);
+connection.on("ReceiveMouseCoordiantes", (userName, points) => {
   if (userName !== sessionStorage.getItem("userName")) {
-    updateCursor(userName, mx, my);
+    updateCursor(userName, points);
   }
 });
 
-export async function SendMouseCoordinates(userName, mx, my) {
+export async function SendMouseCoordinates(userName, mouseCoords) {
   try {
-    if (
-      connection.state == signalR.HubConnectionState.Connected &&
-      mouse.lastX !== mx &&
-      mouse.lastY !== my
-    ) {
-      await connection.invoke("SendMouseCoordinates", userName, mx, my);
+    if (connection.state == signalR.HubConnectionState.Connected) {
+      await connection.invoke("SendMouseCoordinates", userName, mouseCoords);
     }
   } catch (err) {
     console.log(err);

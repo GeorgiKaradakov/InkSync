@@ -51,8 +51,11 @@ function setUpSizeControlFreeHand() {
   });
 }
 
+let cursorTrails = {};
+
 export let cursors = {};
 export let color = "#000000";
+export let mouseCoords = [];
 export let toolUsed = "";
 export let mouse = {
   X: 0,
@@ -67,7 +70,11 @@ export let options = {
   streamline: 0.5,
 };
 
-export function updateCursor(userName, mx, my) {
+export function addMouseCoords(mx, my) {
+  mouseCoords.push({ x: mx, y: my });
+}
+
+export function updateCursor(userName, points) {
   let cursor = cursors[userName];
   if (!cursor) {
     cursor = document.createElement("div");
@@ -80,6 +87,7 @@ export function updateCursor(userName, mx, my) {
       "flex-col",
       "justify-center",
       "items-center",
+      "animate-cursor",
     );
 
     cursor.innerHTML = `
@@ -89,10 +97,36 @@ export function updateCursor(userName, mx, my) {
 
     document.body.appendChild(cursor);
     cursors[userName] = cursor;
+    cursorTrails[userName] = [];
   }
 
-  cursors[userName].style.top = `${my}px`;
-  cursors[userName].style.left = `${mx}px`;
+  cursorTrails[userName] = [...points];
+
+  // cursors[userName].style.top = `${my}px`;
+  // cursors[userName].style.left = `${mx}px`;
+}
+
+export function animateCursor() {
+  for (const userName in cursorTrails) {
+    const cursor = cursors[userName];
+    const trail = cursorTrails[userName];
+
+    if (!cursor || trail.length === 0) continue;
+    const delay = 0.5;
+    const delayInd = Math.max(0, trail.length - delay);
+    const pos = trail[delayInd];
+
+    if (pos) {
+      cursor.style.left = `${pos.x}px`;
+      cursor.style.top = `${pos.y}px`;
+    }
+
+    if (trail.length > 1) {
+      trail.shift();
+    }
+  }
+
+  requestAnimationFrame(animateCursor);
 }
 
 export function changeSize(size) {

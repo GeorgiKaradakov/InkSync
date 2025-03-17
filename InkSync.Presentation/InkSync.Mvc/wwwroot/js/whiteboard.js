@@ -11,6 +11,9 @@ import {
   setLastMousePos,
   setMousePos,
   mouse,
+  addMouseCoords,
+  mouseCoords,
+  animateCursor,
 } from "./utils.js";
 
 let isMouseDown = false;
@@ -56,7 +59,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setLastMousePos(mouse.X, mouse.Y);
     const mousePos = getPoint(canvas, e);
     setMousePos(mousePos.x, mousePos.y);
-    SendMouseCoordinates(sessionStorage.getItem("userName"), mouse.X, mouse.Y);
+    addMouseCoords(mouse.X, mouse.Y);
+    // SendMouseCoordinates(sessionStorage.getItem("userName"), mouse.X, mouse.Y);
     if (isMouseDown) {
       switch (toolUsed) {
         case "freehand":
@@ -70,8 +74,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  requestAnimationFrame(animateCursor);
+
   //Set mouse location on interval
-  // setInterval(() => {
-  //   SendMouseCoordinates(sessionStorage.getItem("userName"), mouse.X, mouse.Y);
-  // }, 1000 / 8);
+  setInterval(() => {
+    SendMouseCoordinates(sessionStorage.getItem("userName"), mouseCoords);
+  }, 1000 / 8);
 });
