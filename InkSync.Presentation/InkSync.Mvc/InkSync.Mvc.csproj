@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\InkSync.Core\InkSync.Application\InkSync.Application.csproj" />
+    <ProjectReference Include="..\..\InkSync.Infrastructure\Infrastructure.csproj" />
+    <ProjectReference Include="..\..\InkSync.Core\InkSync.Domain\InkSync.Domain.csproj" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>

@@ -6,7 +6,7 @@ public class WhiteBoardController : Controller
 {
     public WhiteBoardController() { }
 
-    public IActionResult Index()
+    public IActionResult Index(Guid ID)
     {
         return View();
     }

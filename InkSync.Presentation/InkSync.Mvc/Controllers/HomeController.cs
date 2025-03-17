@@ -1,16 +1,18 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using InkSync.Application.Abstraction;
 using InkSync.Mvc.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace InkSync.Mvc.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly IWhiteBoardStateService _stateService;
+    private static Guid FixedID = new Guid("b3f1a8c5-4d6e-41f7-9b8d-8c6f09e3a2b7");
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(IWhiteBoardStateService stateService)
     {
-        _logger = logger;
+        this._stateService = stateService;
     }
 
     public IActionResult Index()
@@ -18,14 +20,17 @@ public class HomeController : Controller
         return View();
     }
 
-    public IActionResult Privacy()
+    public IActionResult Whiteboard()
     {
-        return View();
+        var state = _stateService.GetState(FixedID);
+        return RedirectToAction("Index", "WhiteBoard", new { id = state.ID });
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return View(
+            new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier }
+        );
     }
 }

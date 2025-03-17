@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@microsoft/signalr": "^8.0.7",
     "@tailwindcss/cli": "^4.0.14",
     "perfect-freehand": "^1.2.2",
     "tailwindcss": "^4.0.14"

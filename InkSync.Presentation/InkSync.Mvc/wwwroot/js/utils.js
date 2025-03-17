@@ -1,5 +1,5 @@
 import { getStroke } from "https://cdn.skypack.dev/perfect-freehand";
-import { toolOptions } from "./optinsHtml.js";
+import { toolOptions } from "./optionsHtml.js";
 
 function getSvgPathFromStroke(stroke) {
   if (!stroke.length) return "";
@@ -31,7 +31,7 @@ function setUpSizeControlFreeHand() {
     let newVal = currVal + change;
 
     if (min <= newVal && newVal <= max) numericInput.value = newVal;
-    options.size = numericInput.value;
+    changeSize(numericInput.value);
   }
 
   btnIncrease.addEventListener("click", () => {
@@ -47,7 +47,7 @@ function setUpSizeControlFreeHand() {
     if (isNaN(val) || val < min) numericInput.value = min;
     else if (val > max) numericInput.value = max;
 
-    options.size = numericInput.value;
+    changeSize(numericInput.value);
   });
 }
 
@@ -56,9 +56,13 @@ export let toolUsed = "";
 export let options = {
   size: 10,
   thinning: 0.5,
-  smoothing: 0.5,
+  smoothing: 1.0,
   streamline: 0.5,
 };
+
+export function changeSize(size) {
+  options.size = size;
+}
 
 export function setUpCanvas() {
   const canvas = document.getElementById("whiteboard-canvas");
@@ -70,6 +74,15 @@ export function setUpCanvas() {
 export function drawPoints(ctx, points, color, options) {
   ctx.fillStyle = color;
   ctx.fill(new Path2D(getSvgPathFromStroke(getStroke(points, options))));
+}
+
+export function getPoint(canvas, event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * (canvas.width / rect.width),
+    y: (event.clientY - rect.top) * (canvas.height / rect.height),
+    pressure: 0.5,
+  };
 }
 
 export function setUpColorPicker() {

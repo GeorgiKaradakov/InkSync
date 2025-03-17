@@ -1,9 +1,11 @@
+import { SendFreeHandDrawing } from "./client.js";
 import {
   toolUsed,
   color,
   options,
   setUpCanvas,
   drawPoints,
+  getPoint,
   setUpColorPicker,
   checkWhichToolIsInUse,
 } from "./utils.js";
@@ -18,11 +20,11 @@ document.addEventListener("DOMContentLoaded", () => {
   setUpColorPicker();
   checkWhichToolIsInUse();
 
-  document.addEventListener("mousedown", (e) => {
+  canvas.addEventListener("mousedown", (e) => {
     isMouseDown = true;
     switch (toolUsed) {
       case "freehand":
-        points.push({ x: e.x, y: e.y, pressure: 0.5 });
+        points.push(getPoint(canvas, e));
         break;
 
       default:
@@ -30,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  document.addEventListener("mouseup", () => {
+  canvas.addEventListener("mouseup", () => {
     isMouseDown = false;
 
     switch (toolUsed) {
@@ -38,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (points.length == 1) {
           drawPoints(ctx, points, color, options);
         }
+        SendFreeHandDrawing(points);
         points = [];
         break;
 
@@ -46,11 +49,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  document.addEventListener("mousemove", (e) => {
+  canvas.addEventListener("mousemove", (e) => {
     if (isMouseDown) {
       switch (toolUsed) {
         case "freehand":
-          points.push({ x: e.x, y: e.y, pressure: 0.5 });
+          points.push(getPoint(canvas, e));
           drawPoints(ctx, points, color, options);
           break;
 
