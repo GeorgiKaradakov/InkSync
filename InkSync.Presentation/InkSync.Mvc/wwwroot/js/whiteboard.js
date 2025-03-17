@@ -1,4 +1,4 @@
-import { SendFreeHandDrawing } from "./client.js";
+import { SendFreeHandDrawing, SendMouseCoordinates } from "./client.js";
 import {
   toolUsed,
   color,
@@ -8,6 +8,9 @@ import {
   getPoint,
   setUpColorPicker,
   checkWhichToolIsInUse,
+  setLastMousePos,
+  setMousePos,
+  mouse,
 } from "./utils.js";
 
 let isMouseDown = false;
@@ -50,10 +53,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   canvas.addEventListener("mousemove", (e) => {
+    setLastMousePos(mouse.X, mouse.Y);
+    const mousePos = getPoint(canvas, e);
+    setMousePos(mousePos.x, mousePos.y);
+    SendMouseCoordinates(sessionStorage.getItem("userName"), mouse.X, mouse.Y);
     if (isMouseDown) {
       switch (toolUsed) {
         case "freehand":
-          points.push(getPoint(canvas, e));
+          points.push(mousePos);
           drawPoints(ctx, points, color, options);
           break;
 
@@ -62,4 +69,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  //Set mouse location on interval
+  // setInterval(() => {
+  //   SendMouseCoordinates(sessionStorage.getItem("userName"), mouse.X, mouse.Y);
+  // }, 1000 / 8);
 });

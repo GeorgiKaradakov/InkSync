@@ -51,14 +51,49 @@ function setUpSizeControlFreeHand() {
   });
 }
 
+export let cursors = {};
 export let color = "#000000";
 export let toolUsed = "";
+export let mouse = {
+  X: 0,
+  Y: 0,
+  lastX: 0,
+  lastY: 0,
+};
 export let options = {
   size: 10,
   thinning: 0.5,
   smoothing: 1.0,
   streamline: 0.5,
 };
+
+export function updateCursor(userName, mx, my) {
+  let cursor = cursors[userName];
+  if (!cursor) {
+    cursor = document.createElement("div");
+
+    cursor.classList.add(
+      "absolute",
+      "w-[30px]",
+      "h-[30px]",
+      "flex",
+      "flex-col",
+      "justify-center",
+      "items-center",
+    );
+
+    cursor.innerHTML = `
+      <img src="/assets/cursor.png" alt="cursor">
+      <p class="relative left-10/11 -top-3 text-sm text-neutral-300 font-bold">${userName}</p>
+    `;
+
+    document.body.appendChild(cursor);
+    cursors[userName] = cursor;
+  }
+
+  cursors[userName].style.top = `${my}px`;
+  cursors[userName].style.left = `${mx}px`;
+}
 
 export function changeSize(size) {
   options.size = size;
@@ -74,6 +109,16 @@ export function setUpCanvas() {
 export function drawPoints(ctx, points, color, options) {
   ctx.fillStyle = color;
   ctx.fill(new Path2D(getSvgPathFromStroke(getStroke(points, options))));
+}
+
+export function setMousePos(X, Y) {
+  mouse.X = X;
+  mouse.Y = Y;
+}
+
+export function setLastMousePos(lastX, lastY) {
+  mouse.lastX = lastX;
+  mouse.lastY = lastY;
 }
 
 export function getPoint(canvas, event) {

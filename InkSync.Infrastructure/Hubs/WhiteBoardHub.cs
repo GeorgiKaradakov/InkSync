@@ -29,6 +29,18 @@ public class WhiteBoardHub : Hub
         }
     }
 
+    public async Task SendMouseCoordinates(string userName, float mx, float my)
+    {
+        try
+        {
+            await Clients.Others.SendAsync("ReceiveMouseCoordiantes", userName, mx, my);
+        }
+        catch (System.Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+    }
+
     public async Task RequestFullBoard(Guid ID)
     {
         var state = _stateService.GetState(ID);

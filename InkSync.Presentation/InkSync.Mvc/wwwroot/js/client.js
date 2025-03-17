@@ -1,4 +1,11 @@
-import { options, color, changeSize, drawPoints } from "./utils.js";
+import {
+  options,
+  color,
+  changeSize,
+  drawPoints,
+  updateCursor,
+  mouse,
+} from "./utils.js";
 
 function getIdFromUrl() {
   const urlSegments = window.location.pathname.split("/");
@@ -6,7 +13,6 @@ function getIdFromUrl() {
 }
 
 const whiteboardID = getIdFromUrl();
-
 const connection = new signalR.HubConnectionBuilder()
   .withUrl(`http://localhost:5170/whiteboard-hub`)
   .configureLogging(signalR.LogLevel.Information)
@@ -14,6 +20,9 @@ const connection = new signalR.HubConnectionBuilder()
 
 async function connect() {
   try {
+    let userName = window.prompt("Enter username: ");
+    if (userName) sessionStorage.setItem("userName", userName);
+
     await connection.start();
     console.log(`client has joined with id = ${whiteboardID}`);
   } catch (err) {
@@ -42,9 +51,33 @@ connection.on("ReceiveFullBoard", (allStrokes) => {
   changeSize(prevSize);
 });
 
+connection.on("ReceiveMouseCoordiantes", (userName, mx, my) => {
+  console.log(userName);
+  if (userName !== sessionStorage.getItem("userName")) {
+    updateCursor(userName, mx, my);
+  }
+});
+
+export async function SendMouseCoordinates(userName, mx, my) {
+  try {
+    if (
+      connection.state == signalR.HubConnectionState.Connected &&
+      mouse.lastX !== mx &&
+      mouse.lastY !== my
+    ) {
+      await connection.invoke("SendMouseCoordinates", userName, mx, my);
+    }
+  } catch (err) {
+    console.log(err);
+  }
+}
+
 export async function SendFreeHandDrawing(points) {
   try {
-    if (points.length > 0) {
+    if (
+      connection.state == signalR.HubConnectionState.Connected &&
+      points.length > 0
+    ) {
       await connection
         .invoke(
           "SendFreeHandDrawing",
