@@ -16,19 +16,6 @@ builder.Services.AddScoped<IWhiteBoardStateService, WhiteBoardStateService>();
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
 
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(builder =>
-    {
-        builder
-            .WithOrigins("http://localhost:5170")
-            .AllowAnyHeader()
-            .WithMethods("GET", "POST")
-            .SetIsOriginAllowed((host) => true)
-            .AllowCredentials();
-    });
-});
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

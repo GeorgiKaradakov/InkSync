@@ -132,8 +132,18 @@ export function setUpCanvas() {
 }
 
 export function drawPoints(ctx, points, color, options) {
+  // ctx.fillStyle = color;
+  // ctx.fill(new Path2D(getSvgPathFromStroke(getStroke(points, options))));
+  const stroke = getStroke(points, options);
+  const path = new Path2D(getSvgPathFromStroke(stroke));
+
   ctx.fillStyle = color;
-  ctx.fill(new Path2D(getSvgPathFromStroke(getStroke(points, options))));
+  for (let i = 0; i < 3; i++) {
+    ctx.save();
+    ctx.translate(Math.random() * 1.5 - 0.75, Math.random() * 1.5 - 0.75); // Slight jitter
+    ctx.fill(path);
+    ctx.restore();
+  }
 }
 
 export function getPoint(canvas, event) {
