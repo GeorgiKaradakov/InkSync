@@ -8,11 +8,6 @@ import {
   getPoint,
   setUpColorPicker,
   checkWhichToolIsInUse,
-  setLastMousePos,
-  setMousePos,
-  mouse,
-  addMouseCoords,
-  mouseCoords,
   animateCursor,
 } from "./utils.js";
 
@@ -56,11 +51,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   canvas.addEventListener("mousemove", (e) => {
-    setLastMousePos(mouse.X, mouse.Y);
     const mousePos = getPoint(canvas, e);
-    setMousePos(mousePos.x, mousePos.y);
-    addMouseCoords(mouse.X, mouse.Y);
-    // SendMouseCoordinates(sessionStorage.getItem("userName"), mouse.X, mouse.Y);
+    SendMouseCoordinates(
+      sessionStorage.getItem("userName"),
+      mousePos.x,
+      mousePos.y,
+    );
     if (isMouseDown) {
       switch (toolUsed) {
         case "freehand":
@@ -75,9 +71,4 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   requestAnimationFrame(animateCursor);
-
-  //Set mouse location on interval
-  setInterval(() => {
-    SendMouseCoordinates(sessionStorage.getItem("userName"), mouseCoords);
-  }, 1000 / 8);
 });

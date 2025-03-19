@@ -51,18 +51,10 @@ function setUpSizeControlFreeHand() {
   });
 }
 
-let cursorTrails = {};
-
 export let cursors = {};
+let cursorTargets = {};
 export let color = "#000000";
-export let mouseCoords = [];
 export let toolUsed = "";
-export let mouse = {
-  X: 0,
-  Y: 0,
-  lastX: 0,
-  lastY: 0,
-};
 export let options = {
   size: 10,
   thinning: 0.5,
@@ -70,11 +62,7 @@ export let options = {
   streamline: 0.5,
 };
 
-export function addMouseCoords(mx, my) {
-  mouseCoords.push({ x: mx, y: my });
-}
-
-export function updateCursor(userName, points) {
+export function updateCursor(userName, mx, my) {
   let cursor = cursors[userName];
   if (!cursor) {
     cursor = document.createElement("div");
@@ -97,33 +85,36 @@ export function updateCursor(userName, points) {
 
     document.body.appendChild(cursor);
     cursors[userName] = cursor;
-    cursorTrails[userName] = [];
+    cursorTargets[userName] = {
+      x: 0,
+      y: 0,
+    };
   }
 
-  cursorTrails[userName] = [...points];
-
-  // cursors[userName].style.top = `${my}px`;
-  // cursors[userName].style.left = `${mx}px`;
+  cursorTargets[userName].x = mx;
+  cursorTargets[userName].y = my;
 }
 
 export function animateCursor() {
-  for (const userName in cursorTrails) {
+  if (!cursors) return;
+  for (const userName in cursors) {
     const cursor = cursors[userName];
-    const trail = cursorTrails[userName];
+    const target = cursorTargets[userName];
 
-    if (!cursor || trail.length === 0) continue;
-    const delay = 1;
-    const delayInd = Math.max(0, trail.length - delay);
-    const pos = trail[delayInd];
+    if (!cursor || !target) continue;
 
-    if (pos) {
-      cursor.style.left = `${pos.x}px`;
-      cursor.style.top = `${pos.y}px`;
-    }
+    const currentPosX = parseFloat(cursor.dataset.x) || 0;
+    const currentPosY = parseFloat(cursor.dataset.y) || 0;
 
-    if (trail.length > 1) {
-      trail.shift();
-    }
+    const lerpFactor = 0.2;
+    const newX = currentPosX + (target.x - currentPosX) * lerpFactor;
+    const newY = currentPosY + (target.y - currentPosY) * lerpFactor;
+
+    cursor.style.top = `${newY}px`;
+    cursor.style.left = `${newX}px`;
+
+    cursor.dataset.x = newX;
+    cursor.dataset.y = newY;
   }
 
   requestAnimationFrame(animateCursor);
@@ -143,16 +134,6 @@ export function setUpCanvas() {
 export function drawPoints(ctx, points, color, options) {
   ctx.fillStyle = color;
   ctx.fill(new Path2D(getSvgPathFromStroke(getStroke(points, options))));
-}
-
-export function setMousePos(X, Y) {
-  mouse.X = X;
-  mouse.Y = Y;
-}
-
-export function setLastMousePos(lastX, lastY) {
-  mouse.lastX = lastX;
-  mouse.lastY = lastY;
 }
 
 export function getPoint(canvas, event) {

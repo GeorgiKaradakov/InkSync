@@ -29,11 +29,11 @@ public class WhiteBoardHub : Hub
         }
     }
 
-    public async Task SendMouseCoordinates(string userName, List<Point> points)
+    public async Task SendMouseCoordinates(string userName, float mx, float my)
     {
         try
         {
-            await Clients.Others.SendAsync("ReceiveMouseCoordiantes", userName, points);
+            await Clients.Others.SendAsync("ReceiveMouseCoordiantes", userName, mx, my);
         }
         catch (System.Exception ex)
         {

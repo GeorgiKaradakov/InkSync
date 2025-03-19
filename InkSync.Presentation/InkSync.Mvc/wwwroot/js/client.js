@@ -4,7 +4,6 @@ import {
   changeSize,
   drawPoints,
   updateCursor,
-  mouse,
 } from "./utils.js";
 
 function getIdFromUrl() {
@@ -51,16 +50,22 @@ connection.on("ReceiveFullBoard", (allStrokes) => {
   changeSize(prevSize);
 });
 
-connection.on("ReceiveMouseCoordiantes", (userName, points) => {
+connection.on("ReceiveMouseCoordiantes", (userName, mx, my) => {
   if (userName !== sessionStorage.getItem("userName")) {
-    updateCursor(userName, points);
+    updateCursor(userName, mx, my);
   }
 });
 
-export async function SendMouseCoordinates(userName, mouseCoords) {
+let lastSend = Date.now();
+
+export async function SendMouseCoordinates(userName, mx, my) {
+  const now = Date.now();
+  if (now - lastSend < 125) return;
+
+  lastSend = now;
   try {
     if (connection.state == signalR.HubConnectionState.Connected) {
-      await connection.invoke("SendMouseCoordinates", userName, mouseCoords);
+      await connection.invoke("SendMouseCoordinates", userName, mx, my);
     }
   } catch (err) {
     console.log(err);

@@ -7,5 +7,5 @@ head, body, :root{
   pointer-events: none;
   z-index: 1000;
   transform: translate(-50%, -50%);
-  transition: left .1s linear, top .1s linear;
+  transition: left .125s linear, top .125s linear;
 }
