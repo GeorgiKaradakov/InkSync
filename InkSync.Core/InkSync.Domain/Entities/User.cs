@@ -11,7 +11,7 @@ public class User
     public DateTime BirthDay { get; private set; }
     public string? Description { get; private set; }
     public string? ImageUrl { get; private set; }
-    public string Role { get; private set; }
+    public string? Role { get; private set; }
 
     public User(
         Guid id,
