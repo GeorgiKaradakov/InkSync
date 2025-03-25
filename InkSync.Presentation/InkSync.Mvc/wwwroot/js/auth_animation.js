@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const picCont = document.getElementById("pic-cont");
   const inputs_cont = document.querySelector("form");
   const redirect_cont = document.getElementById("redirect-cont");
+  const terms_conds = document.getElementById("terms-conds");
   let isSwitched = false;
 
   formCont.addEventListener("click", (e) => {
@@ -32,6 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         formCont.querySelector("p").innerHTML =
           `Don't have an account?<a id="switch-btn" class="ml-2 text-purple-400 font-bold hover:cursor-pointer underline">Register</a>`;
+        terms_conds.innerText = "Remember me";
+        terms_conds.classList.add("font-bold");
         inputs_cont.querySelector("input[type=Submit]").value = "Log In";
       } else {
         formCont.classList.remove("-translate-x-full");
@@ -50,6 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         formCont.querySelector("p").innerHTML =
           `Already have an account?<a id="switch-btn" class="ml-2 text-purple-400 font-bold hover:cursor-pointer underline">Log In</a>`;
+        terms_conds.innerHTML = `I agree to the <a class="text-purple-400 font-bold hover:cursor-pointer underline">Terms & Conditions</a>`;
+        terms_conds.classList.remove("font-bold");
         inputs_cont.querySelector("input[type=submit]").value =
           "Create Account";
       }
