@@ -4,6 +4,7 @@ using InkSync.Domain.Repositories;
 using InkSync.Infrastructure.Hubs;
 using InkSync.Infrastructure.Repositories;
 
+DotNetEnv.Env.Load("../../InkSync.Infrastructure/.env.local");
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

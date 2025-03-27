@@ -1,0 +1,123 @@
+using InkSync.Domain.Entities;
+using InkSync.Infrastructure.DB;
+
+namespace InkSync.Domain.Repositories;
+
+public class UserRepository : IUserRepository
+{
+    public async Task<User?> CreateUserAsync(User user)
+    {
+        var conn = DBContext.GetConnection();
+
+        string query =
+            @"
+          INSERT INTO Users(ID, FirstName, LastName, Email, PassHash, UserName)
+          VALUES (@id, @firstName, @lastName, @email, @passHash, @userName);
+        ";
+
+        using (
+            var cmd = DBContext.CreateCommand(
+                query,
+                conn,
+                new()
+                {
+                    { "@id", user.ID },
+                    { "@firstName", user.FirstName },
+                    { "@lastName", user.LastName },
+                    { "@email", user.Email },
+                    { "@passHash", user.PassHash },
+                    { "@userName", user.UserName },
+                }
+            )
+        )
+        {
+            try
+            {
+                if (conn.State == System.Data.ConnectionState.Closed)
+                    await conn.OpenAsync();
+
+                await cmd.ExecuteNonQueryAsync();
+                return user;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+            finally
+            {
+                if (conn is not null)
+                    await conn.CloseAsync();
+            }
+        }
+    }
+
+    public async Task<User?> GetUserByEmailAsync(string email)
+    {
+        var conn = DBContext.GetConnection();
+        string query =
+            @"
+          SELECT * FROM Users as U
+          WHERE U.Email = @email
+        ";
+
+        using (var cmd = DBContext.CreateCommand(query, conn, new() { { "@email", email } }))
+        {
+            try
+            {
+                if (conn.State == System.Data.ConnectionState.Closed)
+                    await conn.OpenAsync();
+
+                User user;
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    if (reader.HasRows)
+                    {
+                        reader.Read();
+                        user = new User(
+                            (Guid)reader["ID"],
+                            reader["FirstName"].ToString(),
+                            reader["LastName"].ToString(),
+                            reader["UserName"].ToString(),
+                            reader["Email"].ToString(),
+                            reader["PassHash"].ToString(),
+                            (DateTime)reader["BirthDay"],
+                            reader["Role"].ToString()
+                        );
+                        return user;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+            finally
+            {
+                if (conn is not null)
+                    await conn.CloseAsync();
+            }
+        }
+    }
+
+    public Task<User?> GetUserByIdAsync(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<User?> GetUserByUserNameAsync(string userName)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task DeletedUserAsync(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+}

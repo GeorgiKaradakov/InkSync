@@ -8,10 +8,15 @@ public class User
     public string UserName { get; private set; }
     public string Email { get; private set; }
     public string PassHash { get; private set; }
-    public DateTime BirthDay { get; private set; }
+    public DateTime? BirthDay { get; private set; }
     public string? Description { get; private set; }
     public string? ImageUrl { get; private set; }
     public string? Role { get; private set; }
+
+    public User()
+    {
+        this.ID = Guid.NewGuid();
+    }
 
     public User(
         Guid id,
