@@ -13,9 +13,14 @@ public class User
     public string? ImageUrl { get; private set; }
     public string? Role { get; private set; }
 
-    public User()
+    public User(string firstName, string lastName, string userName, string email, string passHash)
     {
         this.ID = Guid.NewGuid();
+        FirstName = firstName;
+        LastName = lastName;
+        UserName = userName;
+        Email = email;
+        PassHash = passHash;
     }
 
     public User(

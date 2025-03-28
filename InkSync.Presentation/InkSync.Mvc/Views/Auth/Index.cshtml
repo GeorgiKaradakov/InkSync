@@ -40,7 +40,8 @@
           <input class="p-3 w-full text-[#A1A1A1] bg-[#473F5C] rounded-md focus:outline-none focus:text-white max-2xl:p-2" type="password" name="RepeatedPassword" placeholder="Repeat Password">
           <div class="w-full flex flex-row-reverse justify-end gap-x-2 max-2xl:text-sm">
             <label id="terms-conds" class="text-white font-normal"for="AgreeTermsAndConditions">I agree to the <a class="text-purple-400 font-bold hover:cursor-pointer underline">Terms & Conditions</a></label>
-            <input class="hover:cursor-pointer" type="checkbox" name="AgreeTermsAndConditions">
+            <input class="hover:cursor-pointer" type="checkbox" name="AgreeTermsAndConditions" value="true">
+            <input type="hidden" name="AgreeTermsAndConditions" value="false">
           </div>
           <input class="mt-10 w-full p-3 bg-purple-700 text-white text-xl font-bold rounded-md hover:cursor-pointer hover:bg-purple-500" type="submit" name="btn-submit" value="Create Account">
         </form>

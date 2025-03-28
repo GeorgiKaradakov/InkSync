@@ -106,18 +106,88 @@ public class UserRepository : IUserRepository
         }
     }
 
-    public Task<User?> GetUserByIdAsync(Guid id)
+    public async Task<User?> GetUserByIdAsync(Guid id)
     {
-        throw new NotImplementedException();
+        var conn = DBContext.GetConnection();
+        string query =
+            @"
+          SELECT * FROM Users as U
+          WHERE U.ID = @id
+        ";
+
+        using (var cmd = DBContext.CreateCommand(query, conn, new() { { "@id", id } }))
+        {
+            try
+            {
+                if (conn.State == System.Data.ConnectionState.Closed)
+                    await conn.OpenAsync();
+
+                User user;
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    if (reader.HasRows)
+                    {
+                        reader.Read();
+                        user = new User(
+                            (Guid)reader["ID"],
+                            reader["FirstName"].ToString(),
+                            reader["LastName"].ToString(),
+                            reader["UserName"].ToString(),
+                            reader["Email"].ToString(),
+                            reader["PassHash"].ToString(),
+                            (DateTime)reader["BirthDay"],
+                            reader["Role"].ToString()
+                        );
+                        return user;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+            finally
+            {
+                if (conn is not null)
+                    await conn.CloseAsync();
+            }
+        }
     }
 
-    public Task<User?> GetUserByUserNameAsync(string userName)
+    public async Task DeleteUserAsync(Guid id)
     {
-        throw new NotImplementedException();
-    }
+        var conn = DBContext.GetConnection();
 
-    public Task DeletedUserAsync(Guid id)
-    {
-        throw new NotImplementedException();
+        string query =
+            @"
+            DELETE FROM Users
+            WHERE ID = @id;
+        ";
+
+        using (var cmd = DBContext.CreateCommand(query, conn, new() { { "@id", id } }))
+        {
+            try
+            {
+                if (conn.State == System.Data.ConnectionState.Closed)
+                    await conn.OpenAsync();
+
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            finally
+            {
+                if (conn is not null)
+                    await conn.CloseAsync();
+            }
+        }
     }
 }

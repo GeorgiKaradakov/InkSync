@@ -38,6 +38,11 @@ document.addEventListener("DOMContentLoaded", () => {
         terms_conds.innerText = "Remember me";
         terms_conds.classList.add("font-bold");
         inputs_cont.querySelector("input[type=Submit]").value = "Log In";
+        auth_form
+          .querySelectorAll("input[type=checkbox], input[type=hidden]")
+          .forEach((item) => {
+            item.name = "RememberMe";
+          });
       } else {
         formCont.classList.remove("-translate-x-full");
         picCont.classList.remove("translate-x-full");
@@ -61,6 +66,11 @@ document.addEventListener("DOMContentLoaded", () => {
         terms_conds.classList.remove("font-bold");
         inputs_cont.querySelector("input[type=submit]").value =
           "Create Account";
+        auth_form
+          .querySelectorAll("input[type=checkbox], input[type=hidden]")
+          .forEach((item) => {
+            item.name = "AgreeTermsAndConditions";
+          });
       }
     }, 250);
   });

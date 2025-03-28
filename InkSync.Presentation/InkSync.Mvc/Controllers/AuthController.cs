@@ -5,17 +5,24 @@ namespace InkSync.Mvc.Controllers;
 
 public class AuthController : Controller
 {
+    ILogger<AuthController> _logger;
+
+    public AuthController(ILogger<AuthController> _logger)
+    {
+        this._logger = _logger;
+    }
+
     public IActionResult Index()
     {
         return View();
     }
 
-    public IActionResult Login(UserDTO userDTO)
+    public IActionResult Login(LoginUserDTO userDTO)
     {
         return RedirectToAction("Index", "MyWhiteboards");
     }
 
-    public IActionResult Register(UserDTO userDTO)
+    public IActionResult Register(RegisterUserDTO userDTO)
     {
         return RedirectToAction("Index", "MyWhiteboards");
     }
