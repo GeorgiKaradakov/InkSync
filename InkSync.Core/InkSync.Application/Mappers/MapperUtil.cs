@@ -1,17 +1,15 @@
 using InkSync.Application.DTOs;
+using InkSync.Application.Utils;
 using InkSync.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 
 namespace InkSync.Application.Mappers;
 
 public static class MapperUtil
 {
-    private static readonly PasswordHasher<object> _passwordHasher = new();
-
     public static User MapRegisterDtoToUser(RegisterUserDTO user)
     {
         string userName = GenerateUserName(user.FirstName, user.LastName);
-        string passHash = _passwordHasher.HashPassword(null, user.Password);
+        string passHash = PasswordHasher.Hash(user.Password);
         return new User(user.FirstName, user.LastName, userName, user.Email, passHash);
     }
 
@@ -22,6 +20,6 @@ public static class MapperUtil
 
     private static string GenerateUserName(string firstName, string lastName)
     {
-        return $"{Char.ToLower(firstName[0])}${lastName.ToLower()}${new Random().Next(100, 100000)}";
+        return $"{Char.ToLower(firstName[0])}{lastName.ToLower()}{new Random().Next(100, 100000)}";
     }
 }

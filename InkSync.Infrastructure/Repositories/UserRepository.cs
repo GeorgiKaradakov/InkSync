@@ -7,6 +7,11 @@ public class UserRepository : IUserRepository
 {
     public async Task<User?> CreateUserAsync(User user)
     {
+        if (await EmailExistsAsync(user.Email))
+        {
+            throw new ArgumentException("User with this email already exists!");
+        }
+
         var conn = DBContext.GetConnection();
 
         string query =
@@ -77,13 +82,11 @@ public class UserRepository : IUserRepository
                         reader.Read();
                         user = new User(
                             (Guid)reader["ID"],
-                            reader["FirstName"].ToString(),
-                            reader["LastName"].ToString(),
-                            reader["UserName"].ToString(),
-                            reader["Email"].ToString(),
-                            reader["PassHash"].ToString(),
-                            (DateTime)reader["BirthDay"],
-                            reader["Role"].ToString()
+                            reader["FirstName"].ToString()!,
+                            reader["LastName"].ToString()!,
+                            reader["UserName"].ToString()!,
+                            reader["Email"].ToString()!,
+                            reader["PassHash"].ToString()!
                         );
                         return user;
                     }
@@ -188,6 +191,42 @@ public class UserRepository : IUserRepository
                 if (conn is not null)
                     await conn.CloseAsync();
             }
+        }
+    }
+
+    private async Task<bool> EmailExistsAsync(string email)
+    {
+        using var conn = DBContext.GetConnection();
+
+        const string query =
+            @"
+        SELECT COUNT(*) 
+        FROM Users 
+        WHERE Email = @email;
+    ";
+
+        using var cmd = DBContext.CreateCommand(
+            query,
+            conn,
+            new Dictionary<string, object> { { "@email", email } }
+        );
+
+        try
+        {
+            if (conn.State == System.Data.ConnectionState.Closed)
+                await conn.OpenAsync();
+
+            var result = await cmd.ExecuteScalarAsync();
+            return Convert.ToInt32(result) > 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[EmailExistsAsync] DB error: {ex.Message}");
+            return false;
+        }
+        finally
+        {
+            await conn.CloseAsync();
         }
     }
 }

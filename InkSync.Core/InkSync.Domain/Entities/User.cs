@@ -29,6 +29,23 @@ public class User
         string lastName,
         string userName,
         string email,
+        string passHash
+    )
+    {
+        this.ID = id;
+        FirstName = firstName;
+        LastName = lastName;
+        UserName = userName;
+        Email = email;
+        PassHash = passHash;
+    }
+
+    public User(
+        Guid id,
+        string firstName,
+        string lastName,
+        string userName,
+        string email,
         string passHash,
         DateTime birthDay,
         string role

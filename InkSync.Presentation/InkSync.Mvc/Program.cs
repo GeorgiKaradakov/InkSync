@@ -13,9 +13,11 @@ builder.Services.AddSignalR();
 
 //Add application services
 builder.Services.AddScoped<IWhiteBoardStateService, WhiteBoardStateService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 var app = builder.Build();
 

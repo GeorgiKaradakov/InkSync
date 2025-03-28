@@ -5,6 +5,7 @@ namespace InkSync.Application.Services;
 
 public interface IUserService
 {
-    Task<AuthResultDTO> CreateUserAsync(RegisterUserDTO userDTO);
+    Task<AuthResultDTO> RegisterUser(RegisterUserDTO userDTO);
+    Task<AuthResultDTO> LoginUser(LoginUserDTO userDTO);
     Task DeleteUserAsync(RegisterUserDTO userDTO);
 }
