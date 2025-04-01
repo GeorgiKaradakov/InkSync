@@ -15,7 +15,7 @@ public static class MapperUtil
 
     public static AuthResultDTO MapUserToAuthDTO(User user)
     {
-        return new AuthResultDTO { UserID = user.ID, Email = user.Email };
+        return new AuthResultDTO { UserId = user.ID, Email = user.Email };
     }
 
     private static string GenerateUserName(string firstName, string lastName)
