@@ -7,9 +7,9 @@ namespace InkSync.Mvc.Controllers;
 public class AuthController : Controller
 {
     private readonly ILogger<AuthController> _logger;
-    private readonly IUserService _service;
+    private readonly IAuthService _service;
 
-    public AuthController(ILogger<AuthController> _logger, IUserService _service)
+    public AuthController(ILogger<AuthController> _logger, IAuthService _service)
     {
         this._logger = _logger;
         this._service = _service;

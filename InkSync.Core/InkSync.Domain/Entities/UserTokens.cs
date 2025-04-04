@@ -38,9 +38,9 @@ public class UserTokens
         string token,
         DateTime expiry,
         bool isRevoked,
-        DateTime revokedAt,
-        string deviceInfo,
-        string ipAddress
+        DateTime? revokedAt,
+        string? deviceInfo,
+        string? ipAddress
     )
     {
         this.Id = id;

@@ -3,9 +3,9 @@ using InkSync.Domain.Entities;
 
 namespace InkSync.Application.Services;
 
-public interface IUserService
+public interface IAuthService
 {
-    Task<AuthResultDTO> RegisterUser(RegisterUserDTO userDTO);
-    Task<AuthResultDTO> LoginUser(LoginUserDTO userDTO);
+    Task<AuthResponseDTO> RegisterUser(RegisterUserDTO userDTO);
+    Task<AuthResponseDTO> LoginUser(LoginUserDTO userDTO);
     Task DeleteUserAsync(RegisterUserDTO userDTO);
 }

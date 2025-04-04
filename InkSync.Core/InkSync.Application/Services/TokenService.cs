@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using InkSync.Application.Abstraction;
 using InkSync.Application.DTOs;
+using InkSync.Application.Mappers;
 using InkSync.Domain.Entities;
 using InkSync.Domain.Repositories;
 using Microsoft.IdentityModel.Tokens;
@@ -38,6 +39,11 @@ public class TokenService : ITokenService
         _tokenRepo = tokenRepo;
     }
 
+    public async Task SaveRefreshToken(UserTokensDTO tokensDTO)
+    {
+        await _tokenRepo.SaveRefreshTokenAsync(MapperUtil.MapToUserTokens(tokensDTO));
+    }
+
     public string GenerateJwtToken(User user)
     {
         var claims = new[]
@@ -62,7 +68,7 @@ public class TokenService : ITokenService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public string GenerateRefreshToken()
+    public RefreshTokenDTO GenerateRefreshToken()
     {
         var randomBytes = new byte[64];
         using (var ran = RandomNumberGenerator.Create())
@@ -70,7 +76,11 @@ public class TokenService : ITokenService
             ran.GetBytes(randomBytes);
         }
 
-        return Convert.ToBase64String(randomBytes);
+        return new RefreshTokenDTO
+        {
+            RefreshToken = Convert.ToBase64String(randomBytes),
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
+        };
     }
 
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
@@ -113,7 +123,7 @@ public class TokenService : ITokenService
         }
     }
 
-    public async Task<AuthResultDTO> RefreshTokensAsync(string refreshToken)
+    public async Task<AuthResponseDTO> RefreshTokensAsync(string refreshToken)
     {
         if (await _tokenRepo.IsRefreshTokenValid(refreshToken))
             throw new ArgumentException("Invalid or expired refresh token!");
@@ -126,12 +136,16 @@ public class TokenService : ITokenService
         var newJwt = GenerateJwtToken(user);
         var newRefresh = GenerateRefreshToken();
 
-        await _tokenRepo.UpdateRefreshToken(refreshToken, newRefresh, DateTime.UtcNow.AddDays(7));
+        await _tokenRepo.UpdateRefreshToken(
+            refreshToken,
+            newRefresh.RefreshToken,
+            newRefresh.ExpiresAt
+        );
 
-        return new AuthResultDTO
+        return new AuthResponseDTO
         {
             AccessToken = newJwt,
-            RefreshToken = newRefresh,
+            RefreshToken = newRefresh.RefreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_jwtLifeTime),
 
             UserId = user.ID,

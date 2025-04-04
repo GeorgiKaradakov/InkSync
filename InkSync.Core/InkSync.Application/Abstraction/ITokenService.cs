@@ -6,8 +6,9 @@ namespace InkSync.Application.Abstraction;
 
 public interface ITokenService
 {
+    Task SaveRefreshToken(UserTokensDTO tokensDTO);
     string GenerateJwtToken(User user);
-    string GenerateRefreshToken();
+    RefreshTokenDTO GenerateRefreshToken();
     ClaimsPrincipal? GetPrincipalFromExpiredToken(string token);
-    Task<AuthResultDTO> RefreshTokensAsync(string refreshToken);
+    Task<AuthResponseDTO> RefreshTokensAsync(string refreshToken);
 }

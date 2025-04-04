@@ -13,11 +13,20 @@ builder.Services.AddSignalR();
 
 //Add application services
 builder.Services.AddScoped<IWhiteBoardStateService, WhiteBoardStateService>();
-builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+//session
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 var app = builder.Build();
 
@@ -36,7 +45,9 @@ app.UseCors();
 
 app.MapHub<WhiteBoardHub>("/whiteboard-hub");
 
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseSession();
 
 app.MapStaticAssets();
 

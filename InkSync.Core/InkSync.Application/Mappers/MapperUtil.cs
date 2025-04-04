@@ -13,9 +13,23 @@ public static class MapperUtil
         return new User(user.FirstName, user.LastName, userName, user.Email, passHash);
     }
 
-    public static AuthResultDTO MapUserToAuthDTO(User user)
+    public static AuthResponseDTO MapToAuthDTO(User user, TokensDTO tokenDTO)
     {
-        return new AuthResultDTO { UserId = user.ID, Email = user.Email };
+        return new AuthResponseDTO { UserId = user.ID, Email = user.Email };
+    }
+
+    public static UserTokens MapToUserTokens(UserTokensDTO userTokensDTO)
+    {
+        return new UserTokens(
+            userTokensDTO.Id,
+            userTokensDTO.UserId,
+            userTokensDTO.Token,
+            userTokensDTO.ExpiresAt,
+            userTokensDTO.IsRevoked,
+            userTokensDTO.RevokedAt,
+            userTokensDTO.DeviceInfo,
+            userTokensDTO.IpAddress
+        );
     }
 
     private static string GenerateUserName(string firstName, string lastName)
