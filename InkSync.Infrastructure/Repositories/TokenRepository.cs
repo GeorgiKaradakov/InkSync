@@ -14,7 +14,7 @@ public class TokenRepository : ITokenRepository
             @"
         INSERT INTO UserTokens(ID, UserID, RefreshToken, ExpiresAt, IsRevoked, RevokedAt, DeviceInfo, IpAddress)
         VALUES
-        (@id, @userId, @refreshToken, @expiresAt, @isRevoked, @revokedAt, @deviceInfo, @isAddress);
+        (@id, @userId, @refreshToken, @expiresAt, @isRevoked, @revokedAt, @deviceInfo, @ipAddress);
         ";
 
         using (
@@ -28,9 +28,9 @@ public class TokenRepository : ITokenRepository
                     { "@refreshToken", refreshToken.Token },
                     { "@expiresAt", refreshToken.ExpiresAt },
                     { "@isRevoked", refreshToken.IsRevoked },
-                    { "@RevokedAt", refreshToken.RevokedAt },
-                    { "@DeviceInfo", refreshToken.DeviceInfo },
-                    { "@IpAddress", refreshToken.IpAddress },
+                    { "@revokedAt", refreshToken.RevokedAt },
+                    { "@deviceInfo", refreshToken.DeviceInfo },
+                    { "@ipAddress", refreshToken.IpAddress },
                 }
             )
         )
@@ -65,7 +65,7 @@ public class TokenRepository : ITokenRepository
         string query =
             @"
             SELECT * FROM UserTokens
-            WHERE RefreshToken = @refreshToken
+            WHERE RefreshToken = @refreshToken;
                     ";
 
         using (var cmd = DBContext.CreateCommand(query, conn, new() { { "@refreshToken", token } }))
@@ -79,15 +79,16 @@ public class TokenRepository : ITokenRepository
                 {
                     if (reader.HasRows)
                     {
+                        await reader.ReadAsync();
                         return new UserTokens(
                             (Guid)reader["ID"],
                             (Guid)reader["UserID"],
                             reader["RefreshToken"].ToString()!,
                             (DateTime)reader["ExpiresAt"],
                             (bool)reader["IsRevoked"],
-                            (DateTime)reader["RevokedAt"],
-                            reader["DeviceInfo"].ToString(),
-                            reader["IpAdress"].ToString()
+                            reader["RevokedAt"] is DBNull ? null : (DateTime?)reader["RevokedAt"],
+                            reader["DeviceInfo"] is DBNull ? null : reader["DeviceInfo"].ToString(),
+                            reader["IpAddress"] is DBNull ? null : reader["IpAddress"].ToString()
                         );
                     }
                     else

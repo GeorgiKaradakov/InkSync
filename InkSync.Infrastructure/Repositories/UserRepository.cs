@@ -131,7 +131,7 @@ public class UserRepository : IUserRepository
                 {
                     if (reader.HasRows)
                     {
-                        reader.Read();
+                        await reader.ReadAsync();
                         user = new User(
                             (Guid)reader["ID"],
                             reader["FirstName"].ToString(),
@@ -139,8 +139,8 @@ public class UserRepository : IUserRepository
                             reader["UserName"].ToString(),
                             reader["Email"].ToString(),
                             reader["PassHash"].ToString(),
-                            (DateTime)reader["BirthDay"],
-                            reader["Role"].ToString()
+                            reader["BirthDay"] is DBNull ? null : (DateTime?)reader["BirthDay"],
+                            reader["Role"] is DBNull ? null : reader["Role"].ToString()
                         );
                         return user;
                     }

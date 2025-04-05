@@ -21,19 +21,12 @@ public class TokenService : ITokenService
     private IUserRepository _userRepo;
     private ITokenRepository _tokenRepo;
 
-    public TokenService(
-        string issuer,
-        string audience,
-        string secret,
-        int lifeTime,
-        IUserRepository userRepo,
-        ITokenRepository tokenRepo
-    )
+    public TokenService(IUserRepository userRepo, ITokenRepository tokenRepo)
     {
-        _jwtIssuer = issuer;
-        _jwtAudience = audience;
-        _jwtSecret = secret;
-        _jwtLifeTime = lifeTime;
+        _jwtIssuer = Environment.GetEnvironmentVariable("Issuer");
+        _jwtAudience = Environment.GetEnvironmentVariable("Audience");
+        _jwtSecret = Environment.GetEnvironmentVariable("SecretKey");
+        _jwtLifeTime = Convert.ToInt32(Environment.GetEnvironmentVariable("LifeTime"));
 
         _userRepo = userRepo;
         _tokenRepo = tokenRepo;
@@ -51,6 +44,34 @@ public class TokenService : ITokenService
             new Claim(JwtRegisteredClaimNames.Sub, user.ID.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(ClaimTypes.Name, user.UserName),
+            new Claim(ClaimTypes.Role, "User"),
+        };
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSecret));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
+
+        var token = new JwtSecurityToken(
+            issuer: _jwtIssuer,
+            audience: _jwtAudience,
+            claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(_jwtLifeTime),
+            signingCredentials: creds
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    public string GenerateJwtToken(ClaimsPrincipal claim)
+    {
+        var userId = claim.FindFirst(JwtRegisteredClaimNames.Sub).ToString();
+        var email = claim.FindFirst(JwtRegisteredClaimNames.Email).ToString();
+        var userName = claim.FindFirst(ClaimTypes.Name).ToString();
+
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, userId),
+            new Claim(JwtRegisteredClaimNames.Email, email),
+            new Claim(ClaimTypes.Name, userName),
             new Claim(ClaimTypes.Role, "User"),
         };
 
@@ -107,8 +128,51 @@ public class TokenService : ITokenService
             if (
                 validatedToken is JwtSecurityToken jwtSecurityToken
                 && jwtSecurityToken.Header.Alg.Equals(
-                    SecurityAlgorithms.HmacSha256,
+                    SecurityAlgorithms.HmacSha512,
                     StringComparison.OrdinalIgnoreCase
+                )
+            )
+            {
+                return principal;
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public ClaimsPrincipal? ValidateJwt(string token)
+    {
+        try
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.UTF8.GetBytes(_jwtSecret);
+
+            var parameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+
+                ValidateIssuer = true,
+                ValidIssuer = _jwtIssuer,
+
+                ValidateAudience = true,
+                ValidAudience = _jwtAudience,
+
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero,
+            };
+
+            var principal = tokenHandler.ValidateToken(token, parameters, out var validatedToken);
+
+            if (
+                validatedToken is JwtSecurityToken jwt
+                && jwt.Header.Alg.Equals(
+                    SecurityAlgorithms.HmacSha512,
+                    StringComparison.InvariantCultureIgnoreCase
                 )
             )
             {
@@ -125,7 +189,7 @@ public class TokenService : ITokenService
 
     public async Task<AuthResponseDTO> RefreshTokensAsync(string refreshToken)
     {
-        if (await _tokenRepo.IsRefreshTokenValid(refreshToken))
+        if (!(await _tokenRepo.IsRefreshTokenValid(refreshToken)))
             throw new ArgumentException("Invalid or expired refresh token!");
 
         var token = await _tokenRepo.GetRefreshTokenAsync(refreshToken);

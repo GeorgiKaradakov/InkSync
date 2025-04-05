@@ -3,16 +3,25 @@ using InkSync.Application.DTOs;
 using InkSync.Application.Mappers;
 using InkSync.Application.Utils;
 using InkSync.Domain.Repositories;
+using Microsoft.AspNetCore.Http;
 
 namespace InkSync.Application.Services;
 
 public class AuthService : IAuthService
 {
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
     private readonly IUserRepository _repo;
     private readonly ITokenService _tokenService;
 
-    public AuthService(IUserRepository _repo, ITokenService _tokenService)
+    public AuthService(
+        IUserRepository _repo,
+        ITokenService _tokenService,
+        IHttpContextAccessor _httpContextAccessor
+    )
     {
+        this._httpContextAccessor = _httpContextAccessor;
+
         this._repo = _repo;
         this._tokenService = _tokenService;
     }
@@ -26,7 +35,23 @@ public class AuthService : IAuthService
             if (user is null || !PasswordHasher.verify(userDTO.Password, user.PassHash))
                 throw new ArgumentException("Wrong email or password!");
 
+            var context = _httpContextAccessor.HttpContext;
+
+            string ipAddress = context?.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+
             var refreshToken = _tokenService.GenerateRefreshToken();
+            await _tokenService.SaveRefreshToken(
+                new UserTokensDTO
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = user.ID,
+                    Token = refreshToken.RefreshToken,
+                    ExpiresAt = refreshToken.ExpiresAt,
+                    IsRevoked = false,
+                    IpAddress = ipAddress,
+                }
+            );
+
             return MapperUtil.MapToAuthDTO(
                 user,
                 new TokensDTO
@@ -52,7 +77,23 @@ public class AuthService : IAuthService
             if (user is null)
                 throw new ArgumentException("Something went wrong on our part. Please try again!");
 
+            var context = _httpContextAccessor.HttpContext;
+
+            string ipAddress = context?.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+
             var refreshToken = _tokenService.GenerateRefreshToken();
+            await _tokenService.SaveRefreshToken(
+                new UserTokensDTO
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = user.ID,
+                    Token = refreshToken.RefreshToken,
+                    ExpiresAt = refreshToken.ExpiresAt,
+                    IsRevoked = false,
+                    IpAddress = ipAddress,
+                }
+            );
+
             return MapperUtil.MapToAuthDTO(
                 user,
                 new TokensDTO

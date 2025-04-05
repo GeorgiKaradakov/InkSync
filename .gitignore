@@ -70,6 +70,8 @@ yarn.lock
 
 # Environment variables
 .env
+.env.infra
+.env.present
 .env.local
 .env.development
 .env.production

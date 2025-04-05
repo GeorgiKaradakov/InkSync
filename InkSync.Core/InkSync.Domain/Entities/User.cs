@@ -47,8 +47,8 @@ public class User
         string userName,
         string email,
         string passHash,
-        DateTime birthDay,
-        string role
+        DateTime? birthDay,
+        string? role
     )
     {
         ID = id;
@@ -67,8 +67,8 @@ public class User
         string userName,
         string email,
         string passHash,
-        DateTime birthDay,
-        string role
+        DateTime? birthDay,
+        string? role
     )
         : this(Guid.NewGuid(), firstName, lastName, userName, email, passHash, birthDay, role) { }
 }

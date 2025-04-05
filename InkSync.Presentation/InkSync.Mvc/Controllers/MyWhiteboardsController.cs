@@ -1,13 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MyApp.Namespace
+namespace InkSync.Mvc.Controllers;
+
+public class MyWhiteboardsController : Controller
 {
-    public class MyWhiteboardsController : Controller
+    // GET: Controllers
+    [HttpGet]
+    [Authorize]
+    public ActionResult Index()
     {
-        // GET: Controllers
-        public ActionResult Index()
-        {
-            return View(TempData["UserEmail"]);
-        }
+        return View();
     }
 }

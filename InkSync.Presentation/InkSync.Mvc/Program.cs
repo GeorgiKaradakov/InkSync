@@ -1,11 +1,50 @@
+using System.Text;
 using InkSync.Application.Abstraction;
 using InkSync.Application.Services;
 using InkSync.Domain.Repositories;
 using InkSync.Infrastructure.Hubs;
+using InkSync.Infrastructure.MiddleWare;
 using InkSync.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
-DotNetEnv.Env.Load("../../InkSync.Infrastructure/.env.local");
+DotNetEnv.Env.LoadMulti(new[] { "../../InkSync.Infrastructure/.env.infra", "./.env.present" });
 var builder = WebApplication.CreateBuilder(args);
+
+//add jwt bearer
+builder
+    .Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = true;
+        options.SaveToken = true;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = Environment.GetEnvironmentVariable("Issuer"),
+
+            ValidateAudience = true,
+            ValidAudience = Environment.GetEnvironmentVariable("Audience"),
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("SecretKey"))
+            ),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+        };
+    });
+
+builder.Services.AddSession(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -13,10 +52,12 @@ builder.Services.AddSignalR();
 
 //Add application services
 builder.Services.AddScoped<IWhiteBoardStateService, WhiteBoardStateService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
+builder.Services.AddScoped<ITokenRepository, TokenRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 //session
@@ -27,6 +68,8 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
@@ -45,13 +88,15 @@ app.UseCors();
 
 app.MapHub<WhiteBoardHub>("/whiteboard-hub");
 
+app.UseSession();
+app.UseMiddleware<RefreshTokensMiddleware>();
+
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseSession();
 
 app.MapStaticAssets();
 
-app.MapControllerRoute(name: "default", pattern: "{controller=Auth}/{action=Index}/{id?}")
+app.MapControllerRoute(name: "default", pattern: "{controller=MyWhiteboards}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.Run();

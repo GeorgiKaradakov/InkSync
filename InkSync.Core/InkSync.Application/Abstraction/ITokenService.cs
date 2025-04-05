@@ -8,7 +8,9 @@ public interface ITokenService
 {
     Task SaveRefreshToken(UserTokensDTO tokensDTO);
     string GenerateJwtToken(User user);
+    string GenerateJwtToken(ClaimsPrincipal claim);
     RefreshTokenDTO GenerateRefreshToken();
     ClaimsPrincipal? GetPrincipalFromExpiredToken(string token);
+    ClaimsPrincipal? ValidateJwt(string token);
     Task<AuthResponseDTO> RefreshTokensAsync(string refreshToken);
 }

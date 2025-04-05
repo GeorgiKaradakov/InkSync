@@ -293,6 +293,9 @@
   .min-h-\[480px\] {
     min-height: 480px;
   }
+  .min-h-\[700px\] {
+    min-height: 700px;
+  }
   .w-1\/2 {
     width: calc(1/2 * 100%);
   }
@@ -337,6 +340,9 @@
   }
   .min-w-\[462px\] {
     min-width: 462px;
+  }
+  .min-w-\[1230px\] {
+    min-width: 1230px;
   }
   .-translate-x-1\/2 {
     --tw-translate-x: calc(calc(1/2 * 100%) * -1);

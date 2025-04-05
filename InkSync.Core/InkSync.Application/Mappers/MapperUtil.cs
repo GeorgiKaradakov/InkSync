@@ -15,7 +15,16 @@ public static class MapperUtil
 
     public static AuthResponseDTO MapToAuthDTO(User user, TokensDTO tokenDTO)
     {
-        return new AuthResponseDTO { UserId = user.ID, Email = user.Email };
+        return new AuthResponseDTO
+        {
+            AccessToken = tokenDTO.AccessToken,
+            RefreshToken = tokenDTO.RefreshToken,
+            ExpiresAt = tokenDTO.ExpiresAt,
+            UserId = user.ID,
+            Email = user.Email,
+            UserName = user.UserName,
+            Role = user.Role,
+        };
     }
 
     public static UserTokens MapToUserTokens(UserTokensDTO userTokensDTO)
