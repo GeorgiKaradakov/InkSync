@@ -8,8 +8,8 @@
 </div>
 
 <script>
-setInterval(async () => {
-  await fetch('/MyWhiteboards/Ping');
-  console.log("refreshed");
-}, 1 * 60 * 1000);
+  setInterval(async () => {
+    await fetch('/MyWhiteboards/Ping');
+    console.log("refreshed");
+  }, 15 * 60 * 1000);
 </script>
