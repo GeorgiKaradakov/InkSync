@@ -7,45 +7,83 @@ namespace InkSync.Infrastructure.MiddleWare;
 public class RefreshTokensMiddleware
 {
     private readonly RequestDelegate _next;
+    private static readonly string[] SkipPaths = new[] { "/auth", "/css", "/js", "/assets" };
 
     public RefreshTokensMiddleware(RequestDelegate next)
     {
         _next = next;
     }
 
-    public async Task Invoke(HttpContext context)
+    public async Task InvokeAsync(HttpContext context)
     {
-        var token = context.Session.GetString("access_token");
+        Console.WriteLine("[Middleware] Running RefreshTokensMiddleware...");
 
-        if (!string.IsNullOrEmpty(token))
+        var path = context.Request.Path.Value?.ToLower();
+        if (path is not null && SkipPaths.Any(x => path.StartsWith(x)))
         {
-            var tokenService = context.RequestServices.GetRequiredService<ITokenService>();
+            Console.WriteLine($"[Middleware] Skipping path -> {path}");
+            await _next(context);
+            return;
+        }
 
-            if (tokenService.ValidateJwt(token) is null)
+        var token = context.Session.GetString("access_token");
+        bool isChanged = false;
+        if (string.IsNullOrEmpty(token))
+        {
+            Console.WriteLine("[Middleware] No access token in session.");
+            context.Response.Redirect("/Auth");
+            return;
+        }
+
+        var tokenService = context.RequestServices.GetRequiredService<ITokenService>();
+
+        if (tokenService.ValidateJwt(token) == null)
+        {
+            Console.WriteLine("[Middleware] Access token invalid or expired.");
+            var refreshToken = context.Request.Cookies["refresh_token"];
+
+            if (!string.IsNullOrEmpty(refreshToken))
             {
-                var refreshToken = context.Request.Cookies["refresh_token"];
-                if (!string.IsNullOrEmpty(refreshToken))
+                try
                 {
-                    try
-                    {
-                        var refreshed = await tokenService.RefreshTokensAsync(refreshToken);
+                    Console.WriteLine("[Middleware] Trying to refresh token...");
+                    var refreshed = await tokenService.RefreshTokensAsync(refreshToken, token);
+                    context.Session.SetString("access_token", refreshed.AccessToken);
+                    context.Response.Cookies.Append(
+                        "refresh_token",
+                        refreshed.RefreshToken,
+                        new CookieOptions
+                        {
+                            HttpOnly = true,
+                            Secure = true,
+                            SameSite = SameSiteMode.Strict,
+                            Expires = refreshed.ExpiresAt,
+                        }
+                    );
+                    System.Console.WriteLine(refreshed.ExpiresAt);
 
-                        context.Session.SetString("access_token", refreshed.AccessToken);
-                        context.Response.Cookies.Append(
-                            "refresh_token",
-                            refreshed.RefreshToken,
-                            new CookieOptions
-                            {
-                                HttpOnly = true,
-                                Secure = true,
-                                SameSite = SameSiteMode.Strict,
-                                Expires = refreshed.ExpiresAt,
-                            }
-                        );
-                    }
-                    catch (System.Exception) { }
+                    context.Request.Headers["Authorization"] = $"Bearer {refreshed.AccessToken}";
+                    isChanged = true;
+                    Console.WriteLine("[Middleware] Token refreshed successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Middleware] Token refresh failed: {ex.Message}");
+                    context.Response.Redirect("/Auth");
+                    return;
                 }
             }
+            else
+            {
+                Console.WriteLine("[Middleware] No refresh token in cookies.");
+                context.Response.Redirect("/Auth");
+                return;
+            }
+        }
+
+        if (!isChanged)
+        {
+            context.Request.Headers["Authorization"] = $"Bearer {token}";
         }
 
         await _next(context);

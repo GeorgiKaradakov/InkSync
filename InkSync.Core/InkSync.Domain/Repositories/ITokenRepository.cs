@@ -8,5 +8,5 @@ public interface ITokenRepository
     Task RevokeRefreshTokenAsync(string token);
     Task<bool> IsRefreshTokenValid(string token);
     Task<UserTokens?> GetRefreshTokenAsync(string token);
-    Task UpdateRefreshToken(string oldToken, string token, DateTime expiresAt);
+    Task UpdateRefreshToken(string oldToken, string token);
 }

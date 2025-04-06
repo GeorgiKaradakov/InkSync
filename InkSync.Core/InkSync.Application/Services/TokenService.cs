@@ -23,9 +23,9 @@ public class TokenService : ITokenService
 
     public TokenService(IUserRepository userRepo, ITokenRepository tokenRepo)
     {
-        _jwtIssuer = Environment.GetEnvironmentVariable("Issuer");
-        _jwtAudience = Environment.GetEnvironmentVariable("Audience");
-        _jwtSecret = Environment.GetEnvironmentVariable("SecretKey");
+        _jwtIssuer = Environment.GetEnvironmentVariable("Issuer")!;
+        _jwtAudience = Environment.GetEnvironmentVariable("Audience")!;
+        _jwtSecret = Environment.GetEnvironmentVariable("SecretKey")!;
         _jwtLifeTime = Convert.ToInt32(Environment.GetEnvironmentVariable("LifeTime"));
 
         _userRepo = userRepo;
@@ -63,9 +63,9 @@ public class TokenService : ITokenService
 
     public string GenerateJwtToken(ClaimsPrincipal claim)
     {
-        var userId = claim.FindFirst(JwtRegisteredClaimNames.Sub).ToString();
-        var email = claim.FindFirst(JwtRegisteredClaimNames.Email).ToString();
-        var userName = claim.FindFirst(ClaimTypes.Name).ToString();
+        var userId = claim.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var email = claim.FindFirst(ClaimTypes.Email)?.Value;
+        var userName = claim.Identity?.Name;
 
         var claims = new[]
         {
@@ -187,35 +187,24 @@ public class TokenService : ITokenService
         }
     }
 
-    public async Task<AuthResponseDTO> RefreshTokensAsync(string refreshToken)
+    public async Task<TokensDTO> RefreshTokensAsync(string refreshToken, string accessToken)
     {
         if (!(await _tokenRepo.IsRefreshTokenValid(refreshToken)))
             throw new ArgumentException("Invalid or expired refresh token!");
 
         var token = await _tokenRepo.GetRefreshTokenAsync(refreshToken);
-        var user = await _userRepo.GetUserByIdAsync(token.UserId);
-        if (user is null)
-            throw new ArgumentException("User not found!");
+        var claims = GetPrincipalFromExpiredToken(accessToken);
 
-        var newJwt = GenerateJwtToken(user);
+        var newJwt = GenerateJwtToken(claims);
         var newRefresh = GenerateRefreshToken();
 
-        await _tokenRepo.UpdateRefreshToken(
-            refreshToken,
-            newRefresh.RefreshToken,
-            newRefresh.ExpiresAt
-        );
+        await _tokenRepo.UpdateRefreshToken(refreshToken, newRefresh.RefreshToken);
 
-        return new AuthResponseDTO
+        return new TokensDTO
         {
             AccessToken = newJwt,
             RefreshToken = newRefresh.RefreshToken,
-            ExpiresAt = DateTime.UtcNow.AddMinutes(_jwtLifeTime),
-
-            UserId = user.ID,
-            Email = user.Email,
-            UserName = user.UserName,
-            Role = "User",
+            ExpiresAt = token.ExpiresAt,
         };
     }
 }

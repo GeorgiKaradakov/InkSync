@@ -12,5 +12,5 @@ public interface ITokenService
     RefreshTokenDTO GenerateRefreshToken();
     ClaimsPrincipal? GetPrincipalFromExpiredToken(string token);
     ClaimsPrincipal? ValidateJwt(string token);
-    Task<AuthResponseDTO> RefreshTokensAsync(string refreshToken);
+    Task<TokensDTO> RefreshTokensAsync(string refreshToken, string accessToken);
 }

@@ -153,14 +153,14 @@ public class TokenRepository : ITokenRepository
             && refreshToken.ExpiresAt > DateTime.UtcNow;
     }
 
-    public async Task UpdateRefreshToken(string oldToken, string token, DateTime expiresAt)
+    public async Task UpdateRefreshToken(string oldToken, string token)
     {
         var conn = DBContext.GetConnection();
 
         string query =
             @"
         UPDATE UserTokens 
-        SET RefreshToken = @token, ExpiresAt = @date, IsRevoked = 0, RevokedAt = NULL, DeviceInfo = NULL, IpAddress = NULL
+        SET RefreshToken = @token, IsRevoked = 0, RevokedAt = NULL, DeviceInfo = NULL, IpAddress = NULL
         WHERE ID = @id;
         ";
 
@@ -172,12 +172,7 @@ public class TokenRepository : ITokenRepository
             var cmd = DBContext.CreateCommand(
                 query,
                 conn,
-                new()
-                {
-                    { "@id", refreshToken.Id },
-                    { "@token", token },
-                    { "@date", expiresAt },
-                }
+                new() { { "@id", refreshToken.Id }, { "@token", token } }
             )
         )
         {

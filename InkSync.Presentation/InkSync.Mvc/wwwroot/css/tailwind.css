@@ -492,6 +492,9 @@
   .bg-green-400 {
     background-color: var(--color-green-400);
   }
+  .bg-neutral-500 {
+    background-color: var(--color-neutral-500);
+  }
   .bg-neutral-600 {
     background-color: var(--color-neutral-600);
   }
