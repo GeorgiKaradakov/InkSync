@@ -10,7 +10,10 @@ public interface ITokenService
     string GenerateJwtToken(User user);
     string GenerateJwtToken(ClaimsPrincipal claim);
     RefreshTokenDTO GenerateRefreshToken();
-    ClaimsPrincipal? GetPrincipalFromExpiredToken(string token);
     ClaimsPrincipal? ValidateJwt(string token);
     Task<TokensDTO> RefreshTokensAsync(string refreshToken, string accessToken);
+    Dictionary<string, string> GetUserInfoFromClaim(
+        string validAccessToken,
+        IEnumerable<string> userProperties
+    );
 }

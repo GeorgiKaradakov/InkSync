@@ -1,32 +1,81 @@
-﻿//my whiteboards js
+﻿//whiteboards js
+document.addEventListener("DOMContentLoaded", () => {
+  if (localStorage.getItem("sidebar-state") === "collapsed") {
+    const sidebar = document.getElementById("sidebar");
+
+    sidebar.classList.add("transition-none");
+    toggleSideBar();
+
+    requestAnimationFrame(() => {
+      sidebar.classList.remove("transition-none");
+    });
+  }
+
+  const currentPath = window.location.pathname.split("/");
+  const path = currentPath[currentPath.length - 1];
+  document.querySelectorAll(".side-text").forEach((el) => {
+    const text = el.textContent;
+    const textPath = text.split(" ").join("");
+    if (
+      !["InkSync", "Workspace", "Account"].find((element) => {
+        element === text;
+      }) &&
+      textPath === path
+    ) {
+      el.classList.add("text-white");
+      const parent = el.parentNode;
+      parent.classList.add("bg-indigo-600");
+      parent.querySelector("svg").setAttribute("stroke", "#ffffff");
+    }
+  });
+});
+
 function toggleSideBar() {
   const sidebar = document.getElementById("sidebar");
   const text_elems = document.querySelectorAll(".side-text");
   const toggle_btn = document.getElementById("toggle-btn");
   const sections = document.querySelectorAll("section");
   const sections_cont = document.getElementById("sections-cont");
+  const is_collapsing = sidebar.classList.contains("w-1/5");
 
-  if (sidebar.classList.contains("w-16")) {
-    sidebar.classList.remove("w-16");
-    sidebar.classList.add("w-1/5");
-  } else {
-    sidebar.classList.remove("w-1/5");
-    sidebar.classList.add("w-16");
-  }
+  localStorage.setItem("sidebar-state", is_collapsing ? "collapsed" : "open");
+
+  sidebar.classList.toggle("w-1/5");
+  sidebar.classList.toggle("min-xl:max-2xl:w-2/5");
+  sidebar.classList.toggle("w-20");
 
   toggle_btn.classList.toggle("left-1/3");
   toggle_btn.classList.toggle("left-0");
-  sections_cont.classList.toggle("pl-8");
+  sections_cont.classList.toggle("p-8");
+  sections_cont.classList.toggle("px-3");
 
   sections_cont.querySelectorAll("svg").forEach((el) => {
     el.classList.toggle("m-auto");
   });
 
   sections.forEach((element) => {
-    element.classList.toggle("pl-8");
+    element.classList.toggle("pt-20");
   });
 
-  text_elems.forEach((element) => {
-    element.classList.toggle("hidden");
-  });
+  if (is_collapsing) {
+    document.querySelectorAll(".side-text").forEach((el) => {
+      el.classList.add("opacity-0");
+    });
+
+    setTimeout(() => {
+      text_elems.forEach((element) => {
+        element.classList.add("hidden");
+      });
+    }, 100);
+  } else {
+    document.querySelectorAll(".side-text").forEach((el) => {
+      el.classList.remove("opacity-0");
+    });
+
+    setTimeout(() => {
+      text_elems.forEach((element) => {
+        element.classList.remove("hidden");
+      });
+    }, 50);
+  }
 }

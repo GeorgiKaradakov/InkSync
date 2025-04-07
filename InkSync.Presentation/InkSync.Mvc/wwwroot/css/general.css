@@ -17,3 +17,7 @@ head, body, :root{
   transform: translate(-50%, -50%);
   transition: left .125s linear, top .125s linear;
 }
+
+.side-text {
+  @apply transition-opacity duration-300 opacity-100;
+}

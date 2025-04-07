@@ -7,7 +7,14 @@ namespace InkSync.Infrastructure.MiddleWare;
 public class RefreshTokensMiddleware
 {
     private readonly RequestDelegate _next;
-    private static readonly string[] SkipPaths = new[] { "/auth", "/", "/css", "/js", "/assets" };
+    private static readonly string[] SkipPaths = new[]
+    {
+        "/auth",
+        "/mywhiteboards",
+        "/css",
+        "/js",
+        "/assets",
+    };
 
     public RefreshTokensMiddleware(RequestDelegate next)
     {
@@ -19,7 +26,7 @@ public class RefreshTokensMiddleware
         Console.WriteLine("[Middleware] Running RefreshTokensMiddleware...");
 
         var path = context.Request.Path.Value?.ToLower();
-        if (path is not null && SkipPaths.Any(x => path.StartsWith(x)))
+        if (path is not null && (path == "/" || SkipPaths.Any(x => path.StartsWith(x))))
         {
             Console.WriteLine($"[Middleware] Skipping path -> {path}");
             await _next(context);

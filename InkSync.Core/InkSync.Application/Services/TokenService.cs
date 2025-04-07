@@ -104,7 +104,7 @@ public class TokenService : ITokenService
         };
     }
 
-    public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
+    private ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
     {
         var tokenValidationParameters = new TokenValidationParameters
         {
@@ -206,5 +206,56 @@ public class TokenService : ITokenService
             RefreshToken = newRefresh.RefreshToken,
             ExpiresAt = token.ExpiresAt,
         };
+    }
+
+    private string GetUserInfoFromClaim(string validAccessToken, string userProperty)
+    {
+        var claims = ValidateJwt(validAccessToken);
+
+        if (claims is null)
+            throw new ArgumentException("invalid token");
+
+        switch (userProperty.ToLower())
+        {
+            case "email":
+                return claims.FindFirst(ClaimTypes.Email)!.Value;
+
+            case "username":
+                return claims.FindFirst(ClaimTypes.Email)!.Value;
+
+            case "id":
+                return claims.FindFirst(ClaimTypes.Email)!.Value;
+
+            case "role":
+                return claims.FindFirst(ClaimTypes.Email)!.Value;
+
+            default:
+                return "";
+        }
+    }
+
+    public Dictionary<string, string> GetUserInfoFromClaim(
+        string validAccessToken,
+        IEnumerable<string> userProperties
+    )
+    {
+        try
+        {
+            Dictionary<string, string> res = new();
+
+            foreach (var property in userProperties)
+            {
+                if (res.ContainsKey(property))
+                    continue;
+
+                res.Add(property, GetUserInfoFromClaim(validAccessToken, property));
+            }
+
+            return res;
+        }
+        catch (System.Exception ex)
+        {
+            throw new ArgumentException(ex.Message);
+        }
     }
 }

@@ -18,6 +18,38 @@ public class MyWhiteboardsController : Controller
 
     public IActionResult Index()
     {
+        return RedirectToAction("MyProjects", "MyWhiteboards");
+    }
+
+    public IActionResult AllProjects()
+    {
+        // var token = HttpContext.Session.GetString("access_token");
+        // var claims = _tokenService.ValidateJwt(token!);
+        // var userName = claims!.Identity.Name;
+        // return View(model: userName);
+        return View();
+    }
+
+    public IActionResult MyProjects()
+    {
+        // var token = HttpContext.Session.GetString("access_token");
+        // var claims = _tokenService.ValidateJwt(token!);
+        // var userName = claims!.Identity.Name;
+        // return View(model: userName);
+        return View();
+    }
+
+    public IActionResult SharedProjects()
+    {
+        // var token = HttpContext.Session.GetString("access_token");
+        // var claims = _tokenService.ValidateJwt(token!);
+        // var userName = claims!.Identity.Name;
+        // return View(model: userName);
+        return View();
+    }
+
+    public IActionResult TrashedProjects()
+    {
         // var token = HttpContext.Session.GetString("access_token");
         // var claims = _tokenService.ValidateJwt(token!);
         // var userName = claims!.Identity.Name;
