@@ -7,7 +7,7 @@ namespace InkSync.Infrastructure.MiddleWare;
 public class RefreshTokensMiddleware
 {
     private readonly RequestDelegate _next;
-    private static readonly string[] SkipPaths = new[] { "/auth", "/css", "/js", "/assets" };
+    private static readonly string[] SkipPaths = new[] { "/auth", "/", "/css", "/js", "/assets" };
 
     public RefreshTokensMiddleware(RequestDelegate next)
     {
@@ -60,7 +60,6 @@ public class RefreshTokensMiddleware
                             Expires = refreshed.ExpiresAt,
                         }
                     );
-                    System.Console.WriteLine(refreshed.ExpiresAt);
 
                     context.Request.Headers["Authorization"] = $"Bearer {refreshed.AccessToken}";
                     isChanged = true;

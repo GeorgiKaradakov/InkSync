@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InkSync.Mvc.Controllers;
 
-[Authorize]
+// [Authorize]
+[AllowAnonymous]
 public class MyWhiteboardsController : Controller
 {
     private readonly ITokenService _tokenService;
@@ -17,10 +18,11 @@ public class MyWhiteboardsController : Controller
 
     public IActionResult Index()
     {
-        var token = HttpContext.Session.GetString("access_token");
-        var claims = _tokenService.ValidateJwt(token!);
-        var userName = claims!.Identity.Name;
-        return View(model: userName);
+        // var token = HttpContext.Session.GetString("access_token");
+        // var claims = _tokenService.ValidateJwt(token!);
+        // var userName = claims!.Identity.Name;
+        // return View(model: userName);
+        return View();
     }
 
     public IActionResult Ping() => Ok();

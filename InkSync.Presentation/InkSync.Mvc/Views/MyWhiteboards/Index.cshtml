@@ -1,15 +1,13 @@
-@model string
 @{
   ViewData["Title"] = "My Whiteboards";
 }
 
-<div class="w-full h-full flex justify-center items-center bg-neutral-500">
-  <h1 class="text-6xl text-red-400">Hello, @Model</h1>
+<div class="bg-gradient w-full h-full flex justify-center items-center">
+  <h1 class="text-6xl text-red-400">Hello</h1>
 </div>
 
-<script>
-  setInterval(async () => {
-    await fetch('/MyWhiteboards/Ping');
-    console.log("refreshed");
-  }, 15 * 60 * 1000);
-</script>
+<!-- <script> -->
+<!--   setInterval(async () => { -->
+<!--     await fetch('/MyWhiteboards/Ping'); -->
+<!--   }, 15 * 60 * 1000); -->
+<!-- </script> -->
