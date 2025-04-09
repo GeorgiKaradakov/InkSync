@@ -221,13 +221,13 @@ public class TokenService : ITokenService
                 return claims.FindFirst(ClaimTypes.Email)!.Value;
 
             case "username":
-                return claims.FindFirst(ClaimTypes.Email)!.Value;
+                return claims.FindFirst(ClaimTypes.Name)!.Value;
 
             case "id":
-                return claims.FindFirst(ClaimTypes.Email)!.Value;
+                return claims.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
             case "role":
-                return claims.FindFirst(ClaimTypes.Email)!.Value;
+                return claims.FindFirst(ClaimTypes.Role)!.Value;
 
             default:
                 return "";

@@ -19,11 +19,22 @@ public class AuthController : Controller
 
     public IActionResult Index()
     {
-        return View();
+        Tuple<RegisterUserDTO, LoginUserDTO> model = new(new RegisterUserDTO(), new LoginUserDTO());
+        return View(model);
     }
 
-    public async Task<IActionResult> Login(LoginUserDTO userDTO)
+    [HttpPost]
+    public async Task<IActionResult> Login([Bind(Prefix = "Item2")] LoginUserDTO userDTO)
     {
+        if (!ModelState.IsValid)
+        {
+            userDTO.Password = "";
+            return View(
+                "Index",
+                model: new Tuple<RegisterUserDTO, LoginUserDTO>(new RegisterUserDTO(), userDTO)
+            );
+        }
+
         var authResult = await _service.LoginUser(userDTO);
 
         HttpContext.Session.SetString("access_token", authResult.AccessToken);
@@ -43,8 +54,19 @@ public class AuthController : Controller
         return RedirectToAction("Index", "MyWhiteboards");
     }
 
-    public async Task<IActionResult> Register(RegisterUserDTO userDTO)
+    [HttpPost]
+    public async Task<IActionResult> Register([Bind(Prefix = "Item1")] RegisterUserDTO userDTO)
     {
+        if (!ModelState.IsValid)
+        {
+            userDTO.Password = "";
+            userDTO.RepeatPassword = "";
+            return View(
+                "Index",
+                model: new Tuple<RegisterUserDTO, LoginUserDTO>(userDTO, new LoginUserDTO())
+            );
+        }
+
         var authResult = await _service.RegisterUser(userDTO);
 
         HttpContext.Session.SetString("access_token", authResult.AccessToken);

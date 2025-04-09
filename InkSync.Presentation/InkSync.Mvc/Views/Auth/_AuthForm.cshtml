@@ -1,0 +1,105 @@
+@using InkSync.Application.DTOs
+@model Tuple<RegisterUserDTO, LoginUserDTO>
+@{
+    bool hasRegisterErrors = ViewData.ModelState.Keys.Any(k => k.StartsWith("Item1"));
+    bool hasLoginErrors = ViewData.ModelState.Keys.Any(k => k.StartsWith("Item2"));
+}
+
+<form id="auth-form" method="POST" class="pt-[13%] w-full font-bold @(ViewData.ModelState?.IsValid == false ? "space-y-2 max-2xl:space-y-2" : "space-y-5 max-2xl:space-y-3")  max-2xl:pt-[13%]" asp-action="Register">
+
+    @Html.ValidationSummary(true, "", new {@class="text-red-400"})
+
+  <!-- needed in the js -->
+  <input type="hidden" id="has-login-errors" value="@hasLoginErrors.ToString().ToLower()" />
+  <input type="hidden" id="has-register-errors" value="@hasRegisterErrors.ToString().ToLower()" />
+
+  <div class="w-full flex justify-between items-center space-x-4 max-2xl:space-x-3">
+      <div class="w-full">
+        <span class="text-red-400 text-sm">@Html.ValidationMessage("Item1.FirstName")</span>
+        <input asp-for="@Model.Item1.FirstName" class="p-3 w-full text-[#A1A1A1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item1.FirstName"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500 mb-5.5" : "bg-neutral-700 border-0")" data-auth="register-only" type="text" placeholder="First Name">
+      </div>
+      <div class="w-full">
+        <span class="text-red-400 text-sm">@Html.ValidationMessage("Item1.LastName")</span>
+        <input asp-for="@Model.Item1.LastName" class="p-3 w-full text-[#A1A1A1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item1.LastName"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500 mb-5.5" : "bg-neutral-700 border-0")" data-auth="register-only" type="text" placeholder="Last Name">
+      </div>
+  </div>
+
+  <div>
+      <span class="text-red-400 text-sm">@Html.ValidationMessage("Item1.Email")</span>
+      <input asp-for="@Model.Item1.Email" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item1.Email"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="register-only" type="email" placeholder="email">
+  </div>
+
+  <div>
+      <span class="text-red-400 text-sm">@Html.ValidationMessage("Item1.Password")</span>
+      <input asp-for="@Model.Item1.Password" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item1.Password"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="register-only" type="password" placeholder="password">
+  </div>
+
+
+  <div class="hidden">
+      <span class="text-red-400 text-sm">@Html.ValidationMessage("Item2.Email")</span>
+      <input asp-for="@Model.Item2.Email" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item2.Email"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="login-only" autocomplete="username" type="email" placeholder="email">
+  </div>
+
+  <div class="hidden">
+      <span class="text-red-400 text-sm">@Html.ValidationMessage("Item2.Password")</span>
+      <input asp-for="@Model.Item2.Password" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item2.Password"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500 mb-3" : "bg-neutral-700 border-0")" data-auth="login-only" type="password" placeholder="password">
+  </div>
+
+  <div>
+      <span class="text-red-400 text-sm">@Html.ValidationMessage("Item1.RepeatPassword")</span>
+      <input asp-for="@Model.Item1.RepeatPassword" class="p-3 w-full text-[#A1A1A1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item1.RepeatPassword"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="register-only" type="password" placeholder="Repeat Password">
+  </div>
+
+  <div class="w-full flex flex-row-reverse justify-end gap-x-2 max-2xl:text-sm">
+    <label id="terms-conds" class="text-[#A1A1A1] font-normal"for="AgreeTermsAndConditions">I agree to the <a id="terms-link" class="text-indigo-500 font-bold hover:cursor-pointer underline">Terms & Conditions</a></label>
+    <div class="relative w-5 h-5">
+      <input 
+        asp-for="@Model.Item1.AgreeTermsAndConditions"
+        id="AgreeTermsAndConditions"
+        class="peer appearance-none w-5 h-5 border-2 border-indigo-500 rounded-sm hover:cursor-pointer"
+        data-auth="register-only" 
+        type="checkbox"
+        value="true"
+      />
+      <input asp-for="@Model.Item1.AgreeTermsAndConditions" data-auth="register-only" type="hidden" value="false" />
+      <svg
+        class="hidden absolute z-10 inset-0 w-4 h-4 top-0.5 left-0.5 pointer-events-none peer-checked:block"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="oklch(58.5% 0.233 277.117)"
+        stroke-width="5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+
+    <div class="relative w-5 h-5 hidden">
+      <input 
+        asp-for="@Model.Item2.RememberMe"
+        id="RememberMe"
+        class="peer appearance-none w-5 h-5 border-2 border-indigo-500 rounded-sm hover:cursor-pointer"
+        data-auth="login-only" 
+        type="checkbox"
+        value="true"
+      />
+      <input asp-for="@Model.Item2.RememberMe" data-auth="login-only" type="hidden" value="false" />
+      <svg
+        class="hidden absolute z-10 inset-0 w-4 h-4 top-0.5 left-0.5 pointer-events-none peer-checked:block"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="oklch(58.5% 0.233 277.117)"
+        stroke-width="5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+  </div>
+
+  <input class="mt-10 w-full p-3 bg-indigo-700 text-white text-xl font-bold rounded-md hover:cursor-pointer hover:bg-indigo-600 hover:duration-300 hover:ease-in-out" type="submit" name="btn-submit" value="Create Account">
+</form>

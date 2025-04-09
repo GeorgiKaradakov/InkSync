@@ -1,2 +1,5 @@
 @import "tailwindcss";
 
+@theme {
+  --color-error-red: --alpha(#f87171 / 10%)
+}

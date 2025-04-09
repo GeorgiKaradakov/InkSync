@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const currentPath = window.location.pathname.split("/");
-  const path = currentPath[currentPath.length - 1];
+  const path = currentPath[currentPath.length - 2];
   document.querySelectorAll(".side-text").forEach((el) => {
     const text = el.textContent;
     const textPath = text.split(" ").join("");

@@ -1,8 +1,10 @@
+@model string
 @{
   ViewData["Title"] = "My Whiteboards";
 }
 
-<div class="bg-gradient w-full h-full flex justify-center items-center">
+<div class="bg-gradient w-full h-full ">
+  @Html.Partial("_TopBar")
   <h1 class="text-6xl text-red-400">Hello</h1>
 </div>
 

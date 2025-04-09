@@ -1,6 +1,10 @@
-﻿@{
+﻿@using InkSync.Application.DTOs
+@model Tuple<RegisterUserDTO, LoginUserDTO>
+@{
     ViewData["Title"] = "Authentication Page";
     Layout = null;
+    bool hasRegisterErrors = ViewData.ModelState.Keys.Any(k => k.StartsWith("Item1"));
+    bool hasLoginErrors = ViewData.ModelState.Keys.Any(k => k.StartsWith("Item2"));
 }
 
 <!DOCTYPE html>
@@ -14,7 +18,7 @@
     <script src="~/js/auth_animation.js"></script>
   </head>
   <body class="flex justify-center items-center bg-gradient">
-    <div id="form-pic-cont" class="flex p-4 min-h-[700px] max-h-[875px] min-w-[1230px] max-w-[1525px] w-[80%] h-[80%] bg-[#292929] rounded-xl space-x-1 max-2xl:p-2">
+    <div id="form-pic-cont" class="flex p-4 min-h-[700px] max-h-[875px] min-w-[1230px] max-w-[1625px] w-[80%] h-[80%] bg-[#292929] rounded-xl space-x-1 max-2xl:p-2">
 
       <div id="pic-cont" class="w-1/2 h-full z-10 rounded-xl transition-transform duration-700">
         <img class="w-full h-full rounded-xl" src="~/assets/AuthPic.png" alt="auth pic">
@@ -29,45 +33,15 @@
           </div>
         </div>
 
-        <form id="auth-form" method="POST" class="pt-[13%] w-full font-bold space-y-5 max-2xl:space-y-3 max-2xl:pt-[13%]" asp-controller="Auth" asp-action="Register">
-          <div class="w-full flex justify-between items-center space-x-4 max-2xl:space-x-3">
-            <input class="p-3 w-full text-[#A1A1A1] bg-neutral-700 rounded-md focus:outline-none focus:text-white max-2xl:p-2" type="text" name="FirstName" placeholder="First Name">
-            <input class="p-3 w-full text-[#A1A1A1] bg-neutral-700 rounded-md focus:outline-none focus:text-white max-2xl:p-2" type="text" name="LastName" placeholder="Last Name">
-          </div>
-
-          <input class="p-3 w-full text-[#A1A1A1] bg-neutral-700 rounded-md focus:outline-none focus:text-white max-2xl:p-2" type="email" name="Email" placeholder="Email">
-          <input class="p-3 w-full text-[#A1A1A1] bg-neutral-700 rounded-md focus:outline-none focus:text-white max-2xl:p-2" type="password" name="Password" placeholder="Password">
-          <input class="p-3 w-full text-[#A1A1A1] bg-neutral-700 rounded-md focus:outline-none focus:text-white max-2xl:p-2" type="password" name="RepeatedPassword" placeholder="Repeat Password">
-          <div class="w-full flex flex-row-reverse justify-end gap-x-2 max-2xl:text-sm">
-            <label id="terms-conds" class="text-[#A1A1A1] font-normal"for="AgreeTermsAndConditions">I agree to the <a id="terms-link" class="text-indigo-500 font-bold hover:cursor-pointer underline">Terms & Conditions</a></label>
-            <div class="relative w-5 h-5">
-              <input 
-                id="AgreeTermsAndConditions"
-                class="peer appearance-none w-5 h-5 border-2 border-indigo-500 rounded-sm hover:cursor-pointer"
-                type="checkbox"
-                name="AgreeTermsAndConditions"
-                value="true"
-              />
-              <input type="hidden" name="AgreeTermsAndConditions" value="false" />
-              <svg
-                class="absolute inset-0 w-4 h-4 top-0.5 left-0.5 pointer-events-none hidden peer-checked:block"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="oklch(58.5% 0.233 277.117)"
-                stroke-width="5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </div>
-          </div>
-          <input class="mt-10 w-full p-3 bg-indigo-700 text-white text-xl font-bold rounded-md hover:cursor-pointer hover:bg-indigo-600 hover:duration-300 hover:ease-in-out" type="submit" name="btn-submit" value="Create Account">
-        </form>
+        @Html.Partial("_AuthForm", Model)
       </div>
 
     </div>
+
+    <!-- <script> -->
+    <!--     const regError = "@hasRegisterErrors".toLowerCase() === "true"; -->
+    <!--     const logError = "@hasLoginErrors".toLowerCase() === "true"; -->
+    <!-- </script> -->
   </body>
 </html>
 

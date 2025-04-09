@@ -1,77 +1,185 @@
 document.addEventListener("DOMContentLoaded", () => {
+  bindAuthFormLogic();
+});
+
+// function bindAuthFormLogic() {
+//   const formPicCont = document.getElementById("form-pic-cont");
+//   const formCont = formPicCont.querySelector("#form-cont");
+//   const authForm = formPicCont.querySelector("#auth-form");
+//
+//   // === SUBMIT HANDLER ===
+//   authForm.addEventListener("submit", async (e) => {
+//     e.preventDefault();
+//     const url = authForm.action;
+//     const formData = new FormData(authForm);
+//
+//     try {
+//       const response = await fetch(url, {
+//         method: "POST",
+//         body: formData,
+//         headers: {
+//           "X-Requested-With": "XMLHttpRequest",
+//         },
+//       });
+//
+//       if (response.redirected) {
+//         window.location.href = response.url;
+//         return;
+//       }
+//
+//       const html = await response.text();
+//       const doc = new DOMParser().parseFromString(html, "text/html");
+//       const newFormPicCont = doc.getElementById("form-pic-cont");
+//
+//       if (newFormPicCont) {
+//         formPicCont.replaceWith(newFormPicCont);
+//         bindAuthFormLogic(); // 🔁 rebind everything
+//
+//         const regErrorElem = document.getElementById("has-register-errors");
+//         const logErrorElem = document.getElementById("has-login-errors");
+//
+//         const regError = regErrorElem?.value === "true";
+//         const logError = logErrorElem?.value === "true";
+//
+//         if (!regError && logError) {
+//           setTimeout(() => {
+//             toggleAnimation(isSwitched); // ✅ guaranteed to be defined
+//           }, 200);
+//         }
+//       } else {
+//         console.warn("Could not find #form-pic-cont in response.");
+//       }
+//     } catch (error) {
+//       console.error("Form submission failed:", error);
+//     }
+//   });
+//
+//   // === SWITCH HANDLER ===
+//   formCont.addEventListener("click", (e) => {
+//     if (!e.target || e.target.id !== "switch-btn") return;
+//     toggleAnimation(isSwitched);
+//   });
+// }
+
+function bindAuthFormLogic(forceLoginSwitch = false) {
+  const formPicCont = document.getElementById("form-pic-cont");
+  const formCont = formPicCont.querySelector("#form-cont");
+  const authForm = formPicCont.querySelector("#auth-form");
+
+  let isSwitched = { value: false };
+
+  if (!formCont || !authForm) return;
+
+  // === SUBMIT HANDLER ===
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = authForm.action;
+    const formData = new FormData(authForm);
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        body: formData,
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+
+      if (response.redirected) {
+        window.location.href = response.url;
+        return;
+      }
+
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const newFormPicCont = doc.getElementById("form-pic-cont");
+
+      if (newFormPicCont) {
+        formPicCont.replaceWith(newFormPicCont);
+
+        const regErrorElem = newFormPicCont.querySelector(
+          "#has-register-errors",
+        );
+        const logErrorElem = newFormPicCont.querySelector("#has-login-errors");
+
+        const regError = regErrorElem?.value === "true";
+        const logError = logErrorElem?.value === "true";
+
+        const shouldSwitch = !regError && logError;
+
+        console.log(shouldSwitch);
+
+        // 🔁 now rebind and let it run the animation inside it if needed
+        bindAuthFormLogic(shouldSwitch);
+      } else {
+        console.warn("Could not find #form-pic-cont in response.");
+      }
+    } catch (error) {
+      console.error("Form submission failed:", error);
+    }
+  });
+
+  // === SWITCH HANDLER ===
+  formCont.addEventListener("click", (e) => {
+    if (!e.target || e.target.id !== "switch-btn") return;
+    toggleAnimation(isSwitched);
+  });
+
+  // 🔥 Optional switch to login if told
+  if (forceLoginSwitch) {
+    setTimeout(() => {
+      toggleAnimation(isSwitched);
+    }, 50);
+  }
+}
+
+function toggleAnimation(isSwitched) {
   const formCont = document.getElementById("form-cont");
   const picCont = document.getElementById("pic-cont");
-  const inputs_cont = document.querySelector("form");
-  const terms_conds = document.getElementById("terms-conds");
-  const auth_form = document.getElementById("auth-form");
-  let isSwitched = false;
+  const authForm = document.getElementById("auth-form");
+  const termsConds = document.getElementById("terms-conds");
+  const inputs_cont = authForm;
 
-  formCont.addEventListener("click", (e) => {
-    if (!e.target || e.target.id != "switch-btn") return;
+  isSwitched.value = !isSwitched.value;
 
-    isSwitched = !isSwitched;
+  formCont.classList.toggle("-translate-x-full", isSwitched.value);
+  picCont.classList.toggle("translate-x-full", isSwitched.value);
 
-    formCont.classList.toggle("-translate-x-full", isSwitched);
-    picCont.classList.toggle("translate-x-full", isSwitched);
+  setTimeout(() => {
+    const isLogin = isSwitched.value;
 
-    setTimeout(() => {
-      if (isSwitched) {
-        formCont.classList.add("-translate-x-full");
-        picCont.classList.add("translate-x-full");
+    formCont.querySelector("h1").innerText = isLogin
+      ? "Enter InkSync"
+      : "Create an account";
+    authForm.action = isLogin ? "Auth/Login" : "Auth/Register";
+    termsConds.innerHTML = isLogin
+      ? "Remember me"
+      : `I agree to the <a class="text-indigo-500 font-bold hover:cursor-pointer underline">Terms & Conditions</a>`;
+    termsConds.classList.toggle("font-bold", isLogin);
+    inputs_cont.querySelector("input[type=submit]").value = isLogin
+      ? "Log In"
+      : "Create Account";
 
-        formCont.querySelector("h1").innerText = "Enter InkSync";
-        inputs_cont
-          .querySelectorAll(
-            "input[type=text], input[type=Email], input[type=Password]",
-          )
-          .forEach((el) => {
-            const val = el.getAttribute("name");
-            if (val != "Email" && val != "Password") {
-              el.classList.add("hidden");
-            }
-          });
+    inputs_cont
+      .querySelectorAll('[data-auth="register-only"]')
+      .forEach((el) => {
+        el.parentNode.classList.toggle("hidden", isLogin);
+        el.toggleAttribute("disabled", isLogin);
+      });
 
-        auth_form.action = "Auth/Login";
-        formCont.querySelector("p").innerHTML =
-          `Don't have an account?<a id="switch-btn" class="ml-2 text-indigo-500 font-bold hover:cursor-pointer underline">Register</a>`;
-        console.log("log ");
-        terms_conds.innerText = "Remember me";
-        terms_conds.classList.add("font-bold");
-        inputs_cont.querySelector("input[type=Submit]").value = "Log In";
-        auth_form
-          .querySelectorAll("input[type=checkbox], input[type=hidden]")
-          .forEach((item) => {
-            item.name = "RememberMe";
-          });
-      } else {
-        formCont.classList.remove("-translate-x-full");
-        picCont.classList.remove("translate-x-full");
+    inputs_cont.querySelectorAll('[data-auth="login-only"]').forEach((el) => {
+      el.parentNode.classList.toggle("hidden", !isLogin);
+      el.toggleAttribute("disabled", !isLogin);
+    });
 
-        formCont.querySelector("h1").innerText = "Create an account";
-        inputs_cont
-          .querySelectorAll(
-            "input[type=text], input[type=Email], input[type=Password]",
-          )
-          .forEach((el) => {
-            const val = el.value.trim();
-            if (val != "Email" && val != "Password") {
-              el.classList.remove("hidden");
-            }
-          });
+    authForm
+      .querySelectorAll("input[type=checkbox], input[type=hidden]")
+      .forEach((el) => {
+        el.name = isLogin ? "RememberMe" : "AgreeTermsAndConditions";
+      });
 
-        auth_form.action = "Auth/Register";
-        formCont.querySelector("p").innerHTML =
-          `Already have an account?<a id="switch-btn" class="ml-2 text-indigo-500 font-bold hover:cursor-pointer underline">Log In</a>`;
-        terms_conds.innerHTML = `I agree to the <a class="text-indigo-500 font-bold hover:cursor-pointer underline">Terms & Conditions</a>`;
-        terms_conds.classList.remove("font-bold");
-        inputs_cont.querySelector("input[type=submit]").value =
-          "Create Account";
-        auth_form
-          .querySelectorAll("input[type=checkbox], input[type=hidden]")
-          .forEach((item) => {
-            item.name = "AgreeTermsAndConditions";
-          });
-      }
-    }, 250);
-  });
-});
+    formCont.querySelector("p").innerHTML = isLogin
+      ? `Don't have an account?<a id="switch-btn" class="ml-2 text-indigo-500 font-bold hover:cursor-pointer underline">Register</a>`
+      : `Already have an account?<a id="switch-btn" class="ml-2 text-indigo-500 font-bold hover:cursor-pointer underline">Log In</a>`;
+  }, 250);
+}

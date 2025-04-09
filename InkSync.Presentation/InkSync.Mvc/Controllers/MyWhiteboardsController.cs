@@ -5,8 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InkSync.Mvc.Controllers;
 
-// [Authorize]
-[AllowAnonymous]
+[Authorize]
+// [AllowAnonymous]
+[Route("MyWhiteboards")]
 public class MyWhiteboardsController : Controller
 {
     private readonly ITokenService _tokenService;
@@ -16,46 +17,46 @@ public class MyWhiteboardsController : Controller
         this._tokenService = _tokenService;
     }
 
+    [HttpGet("Index")]
     public IActionResult Index()
     {
-        return RedirectToAction("MyProjects", "MyWhiteboards");
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = GetUserID() });
     }
 
-    public IActionResult AllProjects()
+    [HttpGet("AllProjects/{userId}")]
+    public IActionResult AllProjects(string userId)
     {
-        // var token = HttpContext.Session.GetString("access_token");
-        // var claims = _tokenService.ValidateJwt(token!);
-        // var userName = claims!.Identity.Name;
-        // return View(model: userName);
-        return View();
+        return View(model: GetUserID());
     }
 
-    public IActionResult MyProjects()
+    [HttpGet("MyProjects/{userId}")]
+    public IActionResult MyProjects(string userId)
     {
-        // var token = HttpContext.Session.GetString("access_token");
-        // var claims = _tokenService.ValidateJwt(token!);
-        // var userName = claims!.Identity.Name;
-        // return View(model: userName);
-        return View();
+        return View(model: GetUserID());
     }
 
-    public IActionResult SharedProjects()
+    [HttpGet("SharedProjects/{userId}")]
+    public IActionResult SharedProjects(string userId)
     {
-        // var token = HttpContext.Session.GetString("access_token");
-        // var claims = _tokenService.ValidateJwt(token!);
-        // var userName = claims!.Identity.Name;
-        // return View(model: userName);
-        return View();
+        return View(model: GetUserID());
     }
 
-    public IActionResult TrashedProjects()
+    [HttpGet("TrashedProjects/{userId}")]
+    public IActionResult TrashedProjects(string userId)
     {
-        // var token = HttpContext.Session.GetString("access_token");
-        // var claims = _tokenService.ValidateJwt(token!);
-        // var userName = claims!.Identity.Name;
-        // return View(model: userName);
-        return View();
+        return View(model: GetUserID());
     }
 
+    [HttpGet("Ping")]
     public IActionResult Ping() => Ok();
+
+    private string GetUserID()
+    {
+        var claims = this._tokenService.GetUserInfoFromClaim(
+            HttpContext.Session.GetString("access_token"),
+            new[] { "id" }
+        );
+
+        return claims["id"];
+    }
 }
