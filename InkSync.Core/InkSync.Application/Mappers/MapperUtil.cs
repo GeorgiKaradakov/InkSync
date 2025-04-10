@@ -13,6 +13,37 @@ public static class MapperUtil
         return new User(user.FirstName, user.LastName, userName, user.Email, passHash);
     }
 
+    public static UserDTO MapToUserDTO(User user)
+    {
+        return new UserDTO
+        {
+            ID = user.ID,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            UserName = user.UserName,
+            Email = user.Email,
+            BirthDay = user.BirthDay,
+            Description = user.Description,
+            ImageUrl = user.ImageUrl,
+            Role = user.Role,
+        };
+    }
+
+    public static User MapToUser(UserDTO user)
+    {
+        return new User(
+            user.ID,
+            user.FirstName,
+            user.LastName,
+            user.UserName,
+            user.Email,
+            user.BirthDay,
+            user.Description,
+            user.ImageUrl,
+            user.Role
+        );
+    }
+
     public static AuthResponseDTO MapToAuthDTO(User user, TokensDTO tokenDTO)
     {
         return new AuthResponseDTO

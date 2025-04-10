@@ -229,4 +229,9 @@ public class UserRepository : IUserRepository
             await conn.CloseAsync();
         }
     }
+
+    public Task<User?> UpdateUserInfoAsync(User user)
+    {
+        throw new NotImplementedException();
+    }
 }

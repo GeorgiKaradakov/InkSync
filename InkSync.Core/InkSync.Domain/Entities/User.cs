@@ -62,6 +62,29 @@ public class User
     }
 
     public User(
+        Guid id,
+        string firstName,
+        string lastName,
+        string userName,
+        string email,
+        DateTime? birthDay,
+        string? description,
+        string? imageUrl,
+        string? role
+    )
+    {
+        ID = id;
+        FirstName = firstName;
+        LastName = lastName;
+        UserName = userName;
+        Email = email;
+        BirthDay = birthDay;
+        Description = description;
+        ImageUrl = imageUrl;
+        Role = role;
+    }
+
+    public User(
         string firstName,
         string lastName,
         string userName,

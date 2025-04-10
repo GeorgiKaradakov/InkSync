@@ -10,7 +10,7 @@
 </head>
 <body class="flex">
     <div id="sidebar" class="h-full w-1/5 min-xl:max-2xl:w-2/5 max-w-[20rem] bg-neutral-800 overflow-hidden transition-all duration-300 ease-in-out">
-      <div class="w-full p-2 flex justify-center items-center">
+      <div class="w-full mt-2 p-2 flex justify-center items-center">
         <p class="w-auto m-auto side-text text-white text-2xl">InkSync</p>
         <svg
           id="toggle-btn"
@@ -28,14 +28,20 @@
         </svg>
       </div>
 
-      <div>
-      </div>
+        <a id="user-cont" class="mt-16 ml-10 p-1 w-fit flex rounded-xl hover:cursor-pointer hover:bg-neutral-700">
+          <svg xmlns="http://www.w3.org/2000/svg" data-user-icon="yes" viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="#a1a1a1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-user-icon lucide-circle-user"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+
+          <div class="side-text pl-3 w-full  items-center text-[#a1a1a1] font-semibold">
+            <p class="text-lg">@ViewBag.Name</p>
+            <p class="text-sm text-neutral-500">@ViewBag.Username</p>
+          </div>
+        </a>
 
       <div id="sections-cont" class="p-8 w-full h-full text-[#A1A1A1] space-y-4">
-        <p class="side-text pt-20 text-md">Workspace</p>
+        <p class="side-text pt-10 text-md">Workspace</p>
         <section class="space-y-2">
           <a asp-controller="MyWhiteboards" asp-action="AllProjects" asp-route-id="@Model" class="px-4 py-2 w-full flex items-center space-x-2 rounded-xl hover:cursor-pointer hover:bg-neutral-700">
-            <svg class="min-w-[24px]" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-open-icon lucide-folder-open"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-open-icon lucide-folder-open"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
             <p class="text-lg side-text font-semibold">All Projects</p>
           </a>
 

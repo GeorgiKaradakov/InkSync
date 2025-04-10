@@ -54,6 +54,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<IWhiteBoardStateService, WhiteBoardStateService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
