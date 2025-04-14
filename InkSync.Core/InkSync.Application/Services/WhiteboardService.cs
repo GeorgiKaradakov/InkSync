@@ -29,6 +29,41 @@ public class WhiteboardService : IWhiteboardService
         return list.Select(x => MapperUtil.MapToWhiteboardDTO(x, userId)).ToList();
     }
 
+    public async Task<WhiteboardDTO?> GetWhiteboardByID(string whiteboardId, string userId)
+    {
+        var WhiteboardID = Guid.Parse(whiteboardId);
+        var UserID = Guid.Parse(userId);
+        var whiteboard = await _whiteboardRepository.GetWhiteboardByID(WhiteboardID);
+
+        try
+        {
+            if (whiteboard is null)
+            {
+                throw new ArgumentException("whiteboard does not exist");
+            }
+
+            return MapperUtil.MapToWhiteboardDTO(whiteboard, UserID);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new ArgumentException(ex.Message);
+        }
+
+        return null;
+    }
+
+    public async Task UpdateWhiteboard(WhiteboardDTO whiteboard)
+    {
+        try
+        {
+            await _whiteboardRepository.UpdateWhiteboard(MapperUtil.MapToWhiteboard(whiteboard));
+        }
+        catch (System.Exception ex)
+        {
+            throw new ArgumentException(ex.Message);
+        }
+    }
+
     public async Task DeleteWhiteboard(Guid id)
     {
         await _whiteboardRepository.DeleteWhiteboardAsync(id);

@@ -128,6 +128,95 @@ public class WhiteboardRepository : IWhiteboardRepository
         }
     }
 
+    public async Task<Whiteboard?> GetWhiteboardByID(Guid id)
+    {
+        var conn = DBContext.GetConnection();
+        string query =
+            @"
+        SELECT * FROM Whiteboards
+        WHERE ID = @id;
+        ";
+
+        using (var cmd = DBContext.CreateCommand(query, conn, new() { { "@id", id } }))
+        {
+            try
+            {
+                if (conn.State != System.Data.ConnectionState.Open)
+                    await conn.OpenAsync();
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    if (reader.HasRows)
+                    {
+                        await reader.ReadAsync();
+
+                        return new Whiteboard(
+                            (Guid)reader["ID"],
+                            reader["Name"]?.ToString(),
+                            reader["Photo"]?.ToString(),
+                            (bool)reader["IsTrashed"]
+                        );
+                    }
+                }
+            }
+            catch (System.Exception)
+            {
+                throw;
+            }
+            finally
+            {
+                if (conn is not null)
+                    await conn.CloseAsync();
+            }
+        }
+
+        return null;
+    }
+
+    public async Task UpdateWhiteboard(Whiteboard whiteboard)
+    {
+        var conn = DBContext.GetConnection();
+
+        string query =
+            @"
+        UPDATE Whiteboards
+        SET Name = @name,
+            Photo = @photo,
+            IsTrashed = @isTrashed
+        WHERE ID = @id;
+    ";
+
+        using var cmd = DBContext.CreateCommand(
+            query,
+            conn,
+            new()
+            {
+                { "@id", whiteboard.ID },
+                { "@name", whiteboard.Name },
+                { "@photo", whiteboard.ImageURL ?? (object)DBNull.Value },
+                { "@isTrashed", whiteboard.IsTrashed },
+            }
+        );
+
+        try
+        {
+            if (conn.State == System.Data.ConnectionState.Closed)
+                await conn.OpenAsync();
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[UpdateWhiteboard] Error: {ex.Message}");
+            throw;
+        }
+        finally
+        {
+            if (conn is not null)
+                await conn.CloseAsync();
+        }
+    }
+
     public async Task DeleteWhiteboardAsync(Guid id)
     {
         using var conn = DBContext.GetConnection();

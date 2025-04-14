@@ -32,7 +32,12 @@ public class MyWhiteboardsController : Controller
 
     public async Task<IActionResult> AllProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "all")
+        );
     }
 
     public async Task<IActionResult> MyProjects(string userId)
@@ -59,12 +64,34 @@ public class MyWhiteboardsController : Controller
 
     public async Task<IActionResult> SharedProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "shared")
+        );
     }
 
     public async Task<IActionResult> TrashedProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "trashed")
+        );
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MoveToTrash([FromBody] string whiteboardID)
+    {
+        var userId = await GetUserID();
+        var whiteboard = await _whiteboardService.GetWhiteboardByID(whiteboardID, userId);
+
+        whiteboard.IsTrashed = true;
+        await _whiteboardService.UpdateWhiteboard(whiteboard);
+
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
     }
 
     [HttpPost]
