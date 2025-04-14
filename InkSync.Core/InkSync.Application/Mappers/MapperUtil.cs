@@ -72,6 +72,23 @@ public static class MapperUtil
         );
     }
 
+    public static Whiteboard MapToWhiteboard(WhiteboardDTO dto)
+    {
+        return new Whiteboard(dto.WhiteboardID, dto.Name, dto.ImageURL, dto.IsTrashed);
+    }
+
+    public static WhiteboardDTO MapToWhiteboardDTO(Whiteboard wb, Guid userID)
+    {
+        return new WhiteboardDTO
+        {
+            UserID = userID,
+            WhiteboardID = wb.ID,
+            Name = wb.Name,
+            ImageURL = wb.ImageURL,
+            IsTrashed = wb.IsTrashed,
+        };
+    }
+
     private static string GenerateUserName(string firstName, string lastName)
     {
         return $"{Char.ToLower(firstName[0])}{lastName.ToLower()}{new Random().Next(100, 100000)}";

@@ -1,4 +1,5 @@
-@model string
+@using InkSync.Application.DTOs
+@model List<WhiteboardDTO>
 @{
   ViewData["Title"] = "My Whiteboards";
 }
@@ -6,7 +7,24 @@
 
 <div class="bg-gradient w-full h-full">
   @Html.Partial("_TopBar")
-  <h1 class="text-6xl text-red-400">Hello</h1>
+
+  <div class="p-2 w-full h-full grid grid-cols-4 max-xl:grid-cols-2 space-x-2 space-y-2">
+      @foreach(var wb in Model){
+      <div class="h-1/4 min-h-[270px] max-xl:h-1/5 bg-neutral-800 rounded-lg space-y-1">
+        <div class="p-2 flex justify-center items-center">
+          <img src="~/assets/placeholder-whiteboard-pic.png" width="340" alt="placeholder">
+        </div>
+        <div class="px-5 py-1 w-full flex justify-between items-center">
+          <p class="text-neutral-200 font-bold text-lg">@wb.Name</p>
+          <div class="group px-2 py-2 flex justify-center items-center bg-neutral-700 rounded-xl hover:cursor-pointer hover:bg-red-400 hover:text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash2-icon lucide-trash-2 text-[#f66151] group-hover:text-white"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          </div>
+        </div>
+      </div>
+      }
+  </div>
+
+  <div id="create-form-cont"></div>
 </div>
 
 <!-- <script> -->

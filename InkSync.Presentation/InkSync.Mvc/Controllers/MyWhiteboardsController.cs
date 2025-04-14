@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using InkSync.Application.Abstraction;
+using InkSync.Application.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,11 +12,17 @@ public class MyWhiteboardsController : Controller
 {
     private readonly ITokenService _tokenService;
     private readonly IUserService _userService;
+    private readonly IWhiteboardService _whiteboardService;
 
-    public MyWhiteboardsController(ITokenService _tokenService, IUserService _userService)
+    public MyWhiteboardsController(
+        ITokenService _tokenService,
+        IUserService _userService,
+        IWhiteboardService _whiteboardService
+    )
     {
         this._tokenService = _tokenService;
         this._userService = _userService;
+        this._whiteboardService = _whiteboardService;
     }
 
     public async Task<IActionResult> Index()
@@ -30,7 +37,24 @@ public class MyWhiteboardsController : Controller
 
     public async Task<IActionResult> MyProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "My")
+        );
+        // return View(
+        //     model: new List<WhiteboardDTO>()
+        //     {
+        //         new WhiteboardDTO
+        //         {
+        //             UserID = Guid.NewGuid(),
+        //             WhiteboardID = Guid.NewGuid(),
+        //             Name = "Georgi's Whiteboard",
+        //             IsTrashed = false,
+        //         },
+        //     }
+        // );
     }
 
     public async Task<IActionResult> SharedProjects(string userId)
@@ -43,7 +67,21 @@ public class MyWhiteboardsController : Controller
         return View(model: await GetUserID());
     }
 
-    public IActionResult Ping() => Ok();
+    [HttpPost]
+    public async Task<IActionResult> CreateWhiteboard(string WhiteboardName)
+    {
+        var userId = await GetUserID();
+        var whiteboard = await _whiteboardService.CreateWhiteboard(
+            Guid.Parse(userId),
+            WhiteboardName
+        );
+        return RedirectToAction("Index", "WhiteBoard", new { id = whiteboard });
+    }
+
+    public IActionResult GetCreateWhiteboardForm()
+    {
+        return PartialView("_CreateWhiteboardForm");
+    }
 
     private async Task<string> GetUserID()
     {

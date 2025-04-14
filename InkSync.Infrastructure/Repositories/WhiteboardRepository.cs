@@ -1,0 +1,183 @@
+using InkSync.Domain.Entities;
+using InkSync.Domain.Repositories;
+using InkSync.Infrastructure.DB;
+
+namespace InkSync.Infrastructure.Repositories;
+
+public class WhiteboardRepository : IWhiteboardRepository
+{
+    public async Task CreateWhiteboardAsync(Whiteboard whiteboard, Guid userId)
+    {
+        using var conn = DBContext.GetConnection();
+        const string insertWhiteboardQuery =
+            @"
+          INSERT INTO Whiteboards (ID, Name, Photo, IsTrashed)
+          VALUES (@id, @name, @photo, @isTrashed);
+        ";
+
+        const string insertUserLinkQuery =
+            @"
+          INSERT INTO WhiteboardsUsers (ID, WhiteboardID, UserID, IsOwner)
+          VALUES (@linkId, @whiteboardId, @userId, @isOwner);
+        ";
+
+        if (conn.State != System.Data.ConnectionState.Open)
+            await conn.OpenAsync();
+
+        using var transaction = conn.BeginTransaction();
+        try
+        {
+            using var cmd1 = DBContext.CreateCommand(
+                insertWhiteboardQuery,
+                conn,
+                new()
+                {
+                    { "@id", whiteboard.ID },
+                    { "@name", whiteboard.Name },
+                    { "@photo", whiteboard.ImageURL ?? (object)DBNull.Value },
+                    { "@isTrashed", whiteboard.IsTrashed },
+                },
+                transaction
+            );
+            using var cmd2 = DBContext.CreateCommand(
+                insertUserLinkQuery,
+                conn,
+                new()
+                {
+                    { "@linkId", Guid.NewGuid() },
+                    { "@whiteboardId", whiteboard.ID },
+                    { "@userId", userId },
+                    { "@isOwner", true },
+                },
+                transaction
+            );
+
+            await cmd1.ExecuteNonQueryAsync();
+            await cmd2.ExecuteNonQueryAsync();
+
+            await transaction.CommitAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[CreateWhiteboardAsync] Transaction failed: {ex.Message}");
+            await transaction.RollbackAsync();
+            throw;
+        }
+        finally
+        {
+            await conn.CloseAsync();
+        }
+    }
+
+    public async Task<List<Whiteboard>> GetWhiteboardsForUserAsync(Guid userId, string filter)
+    {
+        var conn = DBContext.GetConnection();
+
+        string baseQuery =
+            @"
+        SELECT W.* FROM Whiteboards W
+        INNER JOIN WhiteboardsUsers WW ON W.ID = WW.WhiteboardID
+        WHERE WW.UserID = @userId
+    ";
+
+        switch (filter.ToLower())
+        {
+            case "my":
+                baseQuery += " AND WW.IsOwner = 1 AND W.IsTrashed = 0";
+                break;
+            case "shared":
+                baseQuery += " AND WW.IsOwner = 0 AND W.IsTrashed = 0";
+                break;
+            case "trashed":
+                baseQuery += " AND W.IsTrashed = 1";
+                break;
+            case "all":
+            default:
+                baseQuery += " AND W.IsTrashed = 0";
+                break;
+        }
+
+        using (var cmd = DBContext.CreateCommand(baseQuery, conn, new() { { "@userId", userId } }))
+        {
+            var whiteboards = new List<Whiteboard>();
+
+            try
+            {
+                if (conn.State != System.Data.ConnectionState.Open)
+                    await conn.OpenAsync();
+
+                using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var wb = new Whiteboard(
+                        (Guid)reader["ID"],
+                        reader["Name"].ToString()!,
+                        reader["Photo"]?.ToString(),
+                        (bool)reader["IsTrashed"]
+                    );
+                    whiteboards.Add(wb);
+                }
+            }
+            finally
+            {
+                if (conn is not null)
+                    await conn.CloseAsync();
+            }
+
+            return whiteboards;
+        }
+    }
+
+    public async Task DeleteWhiteboardAsync(Guid id)
+    {
+        using var conn = DBContext.GetConnection();
+
+        const string deleteLinksQuery =
+            @"
+          DELETE FROM WhiteboardsUsers
+          WHERE WhiteboardID = @id;
+        ";
+        const string deleteBoardQuery =
+            @"
+          DELETE FROM Whiteboards
+          WHERE ID = @id;
+        ";
+
+        if (conn.State != System.Data.ConnectionState.Open)
+            await conn.OpenAsync();
+
+        using var transaction = conn.BeginTransaction();
+        try
+        {
+            var parameters = new Dictionary<string, object> { { "@id", id } };
+
+            using var cmd1 = DBContext.CreateCommand(
+                deleteLinksQuery,
+                conn,
+                parameters,
+                transaction
+            );
+            using var cmd2 = DBContext.CreateCommand(
+                deleteBoardQuery,
+                conn,
+                parameters,
+                transaction
+            );
+
+            await cmd1.ExecuteNonQueryAsync();
+            await cmd2.ExecuteNonQueryAsync();
+
+            await transaction.CommitAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DeleteWhiteboardAsync] Transaction failed: {ex.Message}");
+            await transaction.RollbackAsync();
+            throw;
+        }
+        finally
+        {
+            await conn.CloseAsync();
+        }
+    }
+}

@@ -35,23 +35,33 @@ public class AuthController : Controller
             );
         }
 
-        var authResult = await _service.LoginUser(userDTO);
+        try
+        {
+            var authResult = await _service.LoginUser(userDTO);
+            HttpContext.Session.SetString("access_token", authResult.AccessToken);
 
-        HttpContext.Session.SetString("access_token", authResult.AccessToken);
+            Response.Cookies.Append(
+                "refresh_token",
+                authResult.RefreshToken,
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = authResult.ExpiresAt,
+                }
+            );
 
-        Response.Cookies.Append(
-            "refresh_token",
-            authResult.RefreshToken,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = authResult.ExpiresAt,
-            }
-        );
-
-        return RedirectToAction("Index", "MyWhiteboards");
+            return RedirectToAction("Index", "MyWhiteboards");
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("Item2", ex.Message);
+            return View(
+                "Index",
+                model: new Tuple<RegisterUserDTO, LoginUserDTO>(new RegisterUserDTO(), userDTO)
+            );
+        }
     }
 
     [HttpPost]

@@ -33,7 +33,7 @@ public class AuthService : IAuthService
             var user = await _repo.GetUserByEmailAsync(userDTO.Email);
 
             if (user is null || !PasswordHasher.verify(userDTO.Password, user.PassHash))
-                throw new ArgumentException("Wrong email or password!");
+                throw new ArgumentException("Invalid email or password!");
 
             var context = _httpContextAccessor.HttpContext;
 
