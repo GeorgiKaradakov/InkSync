@@ -8,7 +8,7 @@ public class LoginUserDTO
     [EmailAddress(ErrorMessage = "Provide a valid email!")]
     public string Email { get; set; }
 
-    [Required(ErrorMessage = "This field id required!")]
+    [Required(ErrorMessage = "This field is required!")]
     public string Password { get; set; }
 
     public bool RememberMe { get; set; } = false;

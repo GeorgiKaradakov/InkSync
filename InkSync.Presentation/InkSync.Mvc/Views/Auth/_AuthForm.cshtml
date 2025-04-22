@@ -41,7 +41,7 @@
 
   <div class="hidden">
       <span class="text-red-400 text-sm">@Html.ValidationMessage("Item2.Email")</span>
-      <input asp-for="@Model.Item2.Email" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item2.Email"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="login-only" autocomplete="username" type="email" placeholder="email">
+      <input asp-for="@Model.Item2.Email" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item2.Email"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="login-only" type="email" placeholder="email">
   </div>
 
   <div class="hidden">
