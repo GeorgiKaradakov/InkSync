@@ -5,8 +5,11 @@ namespace InkSync.Mvc.Controllers;
 public class UtilsController : Controller
 {
     [HttpPost]
-    public IActionResult GetConfirmDeletePopUp([FromBody] Dictionary<string, string> data)
+    public IActionResult GetConfirmPopUp([FromBody] Dictionary<string, string> data)
     {
-        return PartialView("_DeleteConfirm", new List<string> { data["header"], data["message"] });
+        return PartialView(
+            "_DeleteConfirm",
+            new List<string> { data["header"], data["message"], data["action"] }
+        );
     }
 }

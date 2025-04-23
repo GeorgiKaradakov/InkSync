@@ -66,6 +66,13 @@ public class WhiteboardService : IWhiteboardService
 
     public async Task DeleteWhiteboard(Guid id)
     {
-        await _whiteboardRepository.DeleteWhiteboardAsync(id);
+        try
+        {
+            await _whiteboardRepository.DeleteWhiteboardAsync(id);
+        }
+        catch (System.Exception ex)
+        {
+            throw new ArgumentException(ex.Message);
+        }
     }
 }

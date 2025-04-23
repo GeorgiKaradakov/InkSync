@@ -1,6 +1,4 @@
-using System.Security.Claims;
 using InkSync.Application.Abstraction;
-using InkSync.Application.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -72,7 +70,7 @@ public class MyWhiteboardsController : Controller
         );
     }
 
-    public async Task<IActionResult> TrashedProjects(string userId)
+    public async Task<IActionResult> DeletedProjects(string userId)
     {
         if (string.IsNullOrEmpty(userId))
             userId = await GetUserID();
@@ -83,13 +81,42 @@ public class MyWhiteboardsController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> MoveToTrash([FromBody] string whiteboardID)
+    public async Task<IActionResult> RestoreTask([FromBody] string whiteboardID)
+    {
+        var userId = await GetUserID();
+        var whiteboard = await _whiteboardService.GetWhiteboardByID(whiteboardID, userId);
+
+        whiteboard.IsTrashed = false;
+        await _whiteboardService.UpdateWhiteboard(whiteboard);
+
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MoveToDeleted([FromBody] string whiteboardID)
     {
         var userId = await GetUserID();
         var whiteboard = await _whiteboardService.GetWhiteboardByID(whiteboardID, userId);
 
         whiteboard.IsTrashed = true;
         await _whiteboardService.UpdateWhiteboard(whiteboard);
+
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteTask([FromBody] string whiteboardId)
+    {
+        try
+        {
+            await _whiteboardService.DeleteWhiteboard(Guid.Parse(whiteboardId));
+        }
+        catch (System.Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+
+        var userId = GetUserID()!;
 
         return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
     }
@@ -123,6 +150,7 @@ public class MyWhiteboardsController : Controller
 
         ViewBag.Username = user.UserName;
         ViewBag.Name = $"{user.FirstName} {user.LastName[0]}.";
+        ViewBag.UserId = claims["id"];
 
         return claims["id"];
     }

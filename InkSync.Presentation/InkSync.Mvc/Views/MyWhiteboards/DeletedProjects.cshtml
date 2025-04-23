@@ -1,7 +1,8 @@
 @using InkSync.Application.DTOs
 @model List<WhiteboardDTO>
 @{
-  ViewData["Title"] = "Trashed Projects";
+  ViewData["Title"] = "Deleted Projects";
+  ViewBag.IsInDeleted = true;
 }
 
 <div class="bg-gradient w-full h-full">
