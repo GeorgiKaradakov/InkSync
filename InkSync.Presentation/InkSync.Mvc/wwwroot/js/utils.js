@@ -178,6 +178,25 @@ export function checkWhichToolIsInUse() {
   const pickedToolOptions = document.getElementById("picked-tool-options");
 
   radioButtons.forEach((radio) => {
+    if (radio.checked) {
+      toolUsed = radio.value;
+
+      const toolIcon = radio.nextElementSibling.querySelector("img");
+
+      if (toolIcon) {
+        pickedToolCont.innerHTML = "";
+        const clonedIcon = toolIcon.cloneNode(true);
+        clonedIcon.classList.add("w-[35px]", "h-[35px]");
+        pickedToolCont.appendChild(clonedIcon);
+      }
+
+      // show options for the tool
+      pickedToolOptions.innerHTML = toolOptions[toolUsed];
+
+      // set up eventlistenners for different tools
+      if (toolUsed === "freehand") setUpSizeControlFreeHand();
+    }
+
     radio.addEventListener("change", () => {
       if (radio.checked) {
         toolUsed = radio.value;

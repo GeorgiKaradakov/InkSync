@@ -11,6 +11,7 @@ public class RefreshTokensMiddleware
     {
         "/auth",
         // "/mywhiteboards",
+        "/whiteboard",
         "/css",
         "/js",
         "/assets",

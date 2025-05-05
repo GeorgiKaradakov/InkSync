@@ -19,7 +19,7 @@ const connection = new signalR.HubConnectionBuilder()
 
 async function connect() {
   try {
-    let userName = window.prompt("Enter username: ");
+    let userName = "user1";
     if (userName) sessionStorage.setItem("userName", userName);
 
     await connection.start();

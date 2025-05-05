@@ -14,7 +14,7 @@
     <script type="module" src="~/js/whiteboard.js"></script>
     <!-- <script type="module" src="~/js/components/numericUpDown.js"></script> -->
   </head>
-  <body>
+  <body class="bg-white">
     <canvas class="w-full h-full" id="whiteboard-canvas"></canvas>
 
     <div class="absolute w-[60px] h-1/2 min-h-[480px] bg-black top-1/2 left-3 -translate-y-1/2 rounded-2xl" id="option-tweaks">
@@ -26,24 +26,35 @@
       </div>
     </div>
 
-    <div class="absolute w-1/4 min-w-[460px] h-[50px] flex bg-black left-1/2 top-[94%] -translate-x-1/2 rounded-2xl">
+    <div class="absolute w-1/4 max-w-[460px] h-[50px] flex bg-black left-1/2 top-[94%] -translate-x-1/2 rounded-2xl">
 
       <div class="px-2 py-1.5 w-5/6 h-full flex space-x-1" id="options">
-
         <label class="w-1/7 h-full rounded-lg">
-          <input class="hidden peer" type="radio" name="option" value="freehand" autocomplete="off">
+          <input class="hidden peer" type="radio" name="option" value="freehand" checked>
           <div class="w-full h-full flex justify-center items-center hover:cursor-pointer hover:bg-neutral-600 peer-checked:bg-neutral-700 rounded-lg">
             <img src="~/assets/brush.png" width="35" height="35" alt="icon"/>
           </div>
         </label>
-
       </div>
 
       <div class="" id="undo/redo"></div>
 
     </div>
 
-    <div class="absolute w-1/4 min-w-[462px] h-[45px] flex bg-black left-1/2 top-3 -translate-x-1/2 rounded-lg" id="colors-cont">
+    <div class="absolute p-2 min-w-[180px] max-w-[200px] h-[60px] flex justify-start items-center space-x-2 bg-black top-3 left-[86%] rounded-2xl">
+
+      <div class="w-4/6 h-full flex justify-center items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 hover:cursor-pointer rounded-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="font-semibold lucide lucide-users-icon lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+        <p class="text-xl text-white font-semibold">Invite</p>
+      </div>
+
+      <div class="p-1 w-1/4 h-full hover:bg-neutral-600 hover:cursor-pointer rounded-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full lucide lucide-message-circle-more-icon lucide-message-circle-more"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>       
+      </div>
+
+    </div>
+
+    <div class="absolute w-1/4 max-w-[462px] h-[45px] flex bg-black left-1/2 top-3 -translate-x-1/2 rounded-lg" id="colors-cont">
       <div class="p-1 relative w-1/9 h-full border-r-2 border-neutral-500" id="picked-color">
         <div class="relative w-[70%] h-[80%] top-1 left-2 bg-black rounded-lg border-1 border-[#A1A1A1]"></div>
       </div>
@@ -59,7 +70,9 @@
       </div>
     </div>
 
-    <script src="~/lib/signalr/signalr.js"> </script>
+    @Html.Partial("_InvitePopUp")
+
+    <script src="~/lib/signalr/signalr.js"></script>
     <script type="module" src="~/js/client.js"></script>
   </body>
 </html>

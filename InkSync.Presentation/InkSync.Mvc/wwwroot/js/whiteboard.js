@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     switch (toolUsed) {
       case "freehand":
-        if (points.length == 1) {
+        if (points.length > 0) {
           drawPoints(ctx, points, color, options);
         }
         SendFreeHandDrawing(points);
