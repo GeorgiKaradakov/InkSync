@@ -1,0 +1,21 @@
+@using InkSync.Application.DTOs
+@model List<WhiteboardDTO>
+@{
+  ViewData["Title"] = "Deleted Projects";
+  ViewBag.IsInDeleted = true;
+}
+
+<div class="bg-gradient w-full h-full">
+  @Html.Partial("_TopBar")
+
+  <div class="p-2 w-full h-full grid grid-cols-4 max-xl:grid-cols-2 space-x-2 space-y-2">
+      @Html.Partial("_DisplayBoards", @Model);
+  </div>
+  <div id="create-form-cont"></div>
+</div>
+
+<!-- <script> -->
+<!--   setInterval(async () => { -->
+<!--     await fetch('/MyWhiteboards/Ping'); -->
+<!--   }, 15 * 60 * 1000); -->
+<!-- </script> -->

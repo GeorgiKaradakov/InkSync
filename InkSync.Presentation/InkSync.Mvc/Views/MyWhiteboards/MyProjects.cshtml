@@ -1,13 +1,21 @@
-@model string
+@using InkSync.Application.DTOs
+@model List<WhiteboardDTO>
 @{
   ViewData["Title"] = "My Whiteboards";
+  ViewBag.IsInDeleted = false;
 }
 
 
 <div class="bg-gradient w-full h-full">
   @Html.Partial("_TopBar")
-  <h1 class="text-6xl text-red-400">Hello</h1>
+
+  <div class="p-2 w-full h-full grid grid-cols-4 max-xl:grid-cols-2 space-x-2 space-y-2">
+      @Html.Partial("_DisplayBoards", @Model);
+  </div>
+
+  <div id="create-form-cont"></div>
 </div>
+
 
 <!-- <script> -->
 <!--   setInterval(async () => { -->

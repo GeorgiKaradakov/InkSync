@@ -3,9 +3,13 @@
 @{
     bool hasRegisterErrors = ViewData.ModelState.Keys.Any(k => k.StartsWith("Item1"));
     bool hasLoginErrors = ViewData.ModelState.Keys.Any(k => k.StartsWith("Item2"));
+    bool invalidCredentials = ViewData.ModelState.Keys.Any(k => k == "Item2");
+    string validationClass = (invalidCredentials ? "pt-16 " : "") + "text-red-400 text-lg font-semibold";
 }
 
-<form id="auth-form" method="POST" class="pt-[13%] w-full font-bold @(ViewData.ModelState?.IsValid == false ? "space-y-2 max-2xl:space-y-2" : "space-y-5 max-2xl:space-y-3")  max-2xl:pt-[13%]" asp-action="Register">
+@Html.ValidationMessage("Item2", "", new {@class = validationClass})
+
+<form id="auth-form" method="POST" class="@(invalidCredentials ? "pt-[3%]" : "pt-[13%]") w-full font-bold @(ViewData.ModelState?.IsValid == false ? "space-y-2 max-2xl:space-y-2" : "space-y-5 max-2xl:space-y-3")  max-2xl:pt-[13%]" asp-action="Register">
 
     @Html.ValidationSummary(true, "", new {@class="text-red-400"})
 
@@ -37,7 +41,7 @@
 
   <div class="hidden">
       <span class="text-red-400 text-sm">@Html.ValidationMessage("Item2.Email")</span>
-      <input asp-for="@Model.Item2.Email" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item2.Email"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="login-only" autocomplete="username" type="email" placeholder="email">
+      <input asp-for="@Model.Item2.Email" class="p-3 w-full text-[#a1a1a1] rounded-md focus:outline-none focus:text-white max-2xl:p-2 @(ViewData.ModelState["Item2.Email"]?.Errors.Any() == true ? "bg-error-red border-1 border-red-500" : "bg-neutral-700 border-0")" data-auth="login-only" type="email" placeholder="email">
   </div>
 
   <div class="hidden">

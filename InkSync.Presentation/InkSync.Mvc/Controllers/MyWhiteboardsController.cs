@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using InkSync.Application.Abstraction;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +10,17 @@ public class MyWhiteboardsController : Controller
 {
     private readonly ITokenService _tokenService;
     private readonly IUserService _userService;
+    private readonly IWhiteboardService _whiteboardService;
 
-    public MyWhiteboardsController(ITokenService _tokenService, IUserService _userService)
+    public MyWhiteboardsController(
+        ITokenService _tokenService,
+        IUserService _userService,
+        IWhiteboardService _whiteboardService
+    )
     {
         this._tokenService = _tokenService;
         this._userService = _userService;
+        this._whiteboardService = _whiteboardService;
     }
 
     public async Task<IActionResult> Index()
@@ -25,25 +30,112 @@ public class MyWhiteboardsController : Controller
 
     public async Task<IActionResult> AllProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "all")
+        );
     }
 
     public async Task<IActionResult> MyProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "My")
+        );
+        // return View(
+        //     model: new List<WhiteboardDTO>()
+        //     {
+        //         new WhiteboardDTO
+        //         {
+        //             UserID = Guid.NewGuid(),
+        //             WhiteboardID = Guid.NewGuid(),
+        //             Name = "Georgi's Whiteboard",
+        //             IsTrashed = false,
+        //         },
+        //     }
+        // );
     }
 
     public async Task<IActionResult> SharedProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "shared")
+        );
     }
 
-    public async Task<IActionResult> TrashedProjects(string userId)
+    public async Task<IActionResult> DeletedProjects(string userId)
     {
-        return View(model: await GetUserID());
+        if (string.IsNullOrEmpty(userId))
+            userId = await GetUserID();
+
+        return View(
+            model: await _whiteboardService.GetWhiteboardsPerUser(Guid.Parse(userId), "trashed")
+        );
     }
 
-    public IActionResult Ping() => Ok();
+    [HttpPost]
+    public async Task<IActionResult> RestoreTask([FromBody] string whiteboardID)
+    {
+        var userId = await GetUserID();
+        var whiteboard = await _whiteboardService.GetWhiteboardByID(whiteboardID, userId);
+
+        whiteboard.IsTrashed = false;
+        await _whiteboardService.UpdateWhiteboard(whiteboard);
+
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MoveToDeleted([FromBody] string whiteboardID)
+    {
+        var userId = await GetUserID();
+        var whiteboard = await _whiteboardService.GetWhiteboardByID(whiteboardID, userId);
+
+        whiteboard.IsTrashed = true;
+        await _whiteboardService.UpdateWhiteboard(whiteboard);
+
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteTask([FromBody] string whiteboardId)
+    {
+        try
+        {
+            await _whiteboardService.DeleteWhiteboard(Guid.Parse(whiteboardId));
+        }
+        catch (System.Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+
+        var userId = GetUserID()!;
+
+        return RedirectToAction("MyProjects", "MyWhiteboards", new { id = userId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateWhiteboard(string WhiteboardName)
+    {
+        var userId = await GetUserID();
+        var whiteboard = await _whiteboardService.CreateWhiteboard(
+            Guid.Parse(userId),
+            WhiteboardName
+        );
+        return RedirectToAction("Index", "WhiteBoard", new { id = whiteboard });
+    }
+
+    public IActionResult GetCreateWhiteboardForm()
+    {
+        return PartialView("_CreateWhiteboardForm");
+    }
 
     private async Task<string> GetUserID()
     {
@@ -58,6 +150,7 @@ public class MyWhiteboardsController : Controller
 
         ViewBag.Username = user.UserName;
         ViewBag.Name = $"{user.FirstName} {user.LastName[0]}.";
+        ViewBag.UserId = claims["id"];
 
         return claims["id"];
     }
