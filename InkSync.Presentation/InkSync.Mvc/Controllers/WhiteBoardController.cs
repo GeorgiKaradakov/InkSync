@@ -10,4 +10,10 @@ public class WhiteBoardController : Controller
     {
         return View();
     }
+
+    [HttpGet]
+    public IActionResult GetInvitePopUp()
+    {
+        return PartialView("_InvitePopUp");
+    }
 }

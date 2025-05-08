@@ -43,7 +43,7 @@
 
     <div class="absolute p-2 min-w-[180px] max-w-[200px] h-[60px] flex justify-start items-center space-x-2 bg-black top-3 left-[86%] rounded-2xl">
 
-      <div class="w-4/6 h-full flex justify-center items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 hover:cursor-pointer rounded-xl">
+      <div class="w-4/6 h-full flex justify-center items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 hover:cursor-pointer rounded-xl" onclick="openInvitePopUp()">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="font-semibold lucide lucide-users-icon lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
         <p class="text-xl text-white font-semibold">Invite</p>
       </div>
@@ -70,9 +70,8 @@
       </div>
     </div>
 
-    @Html.Partial("_InvitePopUp")
-
     <script src="~/lib/signalr/signalr.js"></script>
     <script type="module" src="~/js/client.js"></script>
+    <script src="~/js/invitePopUp.js"></script>
   </body>
 </html>

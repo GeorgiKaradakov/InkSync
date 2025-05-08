@@ -1,4 +1,4 @@
-<div class="absolute px-3 min-w-[620px] max-w-[640px] h-[400px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl z-20">
+<div id="pop-up" class="absolute px-3 min-w-[620px] max-w-[640px] h-[400px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl z-20">
 
   <div class="w-full h-[15%] flex justify-start items-center space-x-3 border-b-1 border-b-neutral-300">
     <label class="w-1/6 h-full hover:cursor-pointer">
@@ -18,37 +18,9 @@
     </label>
   </div>
 
-  <p class="my-4 w-full text-center text-4xl text-semibold">Send an invitation</p>
 
-  <div id="info-cont" class="w-full h-[85%]">
-    <form class="mt-2 px-3 py-2 w-full h-full rounded-b-2xl space-y-3">
-      <input class="pl-3 py-3 w-full text-lg text-neutral-700 border-1 border-neutral-700 rounded-lg outline-none" type="text" name="email" placeholder="The email of the invitee">
-
-      <div class="p-3 py-3 flex justify-between items-center border-1 border-neutral-700 rounded-lg">
-        <p class="text-lg text-neutral-400 ">What kind of access would you want to give?</p>
-        <select>
-          <option name="role">No Access</option>
-          <option name="role">Editor</option>
-          <option name="role">Viewe</option>
-        </select>
-      </div>
-
-      <div class="w-full flex justify-between items-end">
-
-        <div class="w-1/5 h-[50px] bg-indigo-500">
-          
-        </div>
-        
-        <div class="w-1/5 h-[50px] bg-indigo-500">
-          
-        </div>
-
-      </div>
-
-    </form>
-  </div>
-
+  <div id="info-cont" class="w-full h-[85%]"></div>
   
 </div>
 
-<div class="fixed inset-0 bg-black opacity-40 z-10"></div>
+<div id="pop-up-bg" class="fixed inset-0 bg-black opacity-40 z-10"></div>

@@ -1,0 +1,112 @@
+const info = {
+  invite: `
+    <p class="my-4 w-full text-center text-4xl text-semibold">Send an invitation</p>
+    <form class="mt-2 px-3 py-2 w-full h-[75%] rounded-b-2xl space-y-3">
+      <input class="pl-3 py-3 w-full text-lg text-neutral-700 border-1 border-neutral-700 rounded-lg outline-none" type="text" name="email" placeholder="The email of the invitee">
+
+      <div class="p-3 py-3 flex justify-between items-center rounded-lg">
+        <p class="text-lg text-neutral-500 ">What kind of access would you want to give?</p>
+        <select class="py-2 px-3 border-1 border-neutral-700 rounded-lg hover:cursor-pointer">
+          <option name="role">No Access</option>
+          <option name="role">Editor</option>
+          <option name="role">Viewer</option>
+        </select>
+      </div>
+
+      <div class="mt-15 w-full flex justify-center items-center space-x-3">
+
+        <div class="w-1/5 h-[50px] flex justify-center items-center bg-neutral-300 rounded-lg hover:cursor-pointer hover:bg-neutral-400" onclick="closeInvitePopUp()">
+          <p class="font-semibold text-md">Cancel</p>
+        </div>
+        
+        <div class="w-1/3 h-[50px] flex justify-center items-center bg-indigo-600 rounded-lg hover:cursor-pointer hover:bg-indigo-700">
+          <p class="text-white font-semibold text-lg">Invite member</p>
+        </div>
+
+      </div>
+
+    </form>
+`,
+  link: `
+    <p class="my-5 w-full text-center text-4xl">Invite by link</p>
+
+    <div class="w-full h-full space-y-3">
+
+      <div class="px-3 p-2 flex justify-between items-center  border-1 border-neutral-700 rounded-lg">
+        <div class="w-3/4 overflow-hidden relative pointer-events-none select-none">
+          <p class="text-lg text-neutral-600 whitespace-nowrap">http://localhost:5170/WhiteBoard/Index/60c2b092-63a5-4fd7-8146-d5882c16b569</p>
+          <div class="absolute right-0 top-0 h-full w-80 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
+        </div>
+
+        <div class="py-2 w-1/4 bg-indigo-500 flex justify-center items-center text-white font-semibold rounded-lg space-x-2 select-none hover:cursor-pointer hover:bg-indigo-600">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide font-bold lucide-link-icon lucide-link"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <p class="text-white font-semibold ">Copy link</p>
+        </div>
+      </div>
+
+      <div class="p-3 flex justify-between items-center rounded-lg ">
+        <p class="text-lg text-neutral-500 ">What kind of access would you want to give?</p>
+        <select class="py-2 px-3 border-1 border-neutral-700 rounded-lg hover:cursor-pointer">
+          <option name="role">No Access</option>
+          <option name="role">Editor</option>
+          <option name="role">Viewer</option>
+        </select>
+      </div>
+
+      <div class="mx-auto my-10 p-3 w-1/4 bg-neutral-300 text-2xl font-semibold text-center rounded-lg hover:bg-neutral-400 hover:cursor-pointer select-none" onclick="closeInvitePopUp()">Cancel</div>
+    </div>
+`,
+};
+
+function initJS() {
+  const radios = document.querySelectorAll("input[type=radio][name=tabs]");
+  const info_cont = document.getElementById("info-cont");
+  const bg_cont = document.getElementById("pop-up-bg");
+
+  for (const radio of radios) {
+    if (radio.checked) {
+      info_cont.innerHTML = info[radio.id.split("-")[0]];
+    }
+
+    radio.addEventListener("change", () => {
+      info_cont.innerHTML = info[radio.id.split("-")[0]];
+    });
+  }
+
+  bg_cont.addEventListener("click", () => {
+    closeInvitePopUp();
+  });
+}
+
+async function openInvitePopUp() {
+  try {
+    const res = await fetch("/WhiteBoard/GetInvitePopUp");
+
+    if (!res) {
+      console.log("failed fetch");
+      return;
+    }
+
+    const html = await res.text();
+    const temp = document.createElement("div");
+    temp.innerHTML = html;
+
+    if (temp.childNodes) {
+      for (const child of temp.childNodes) {
+        document.body.appendChild(child);
+      }
+    }
+
+    initJS();
+  } catch (ex) {
+    console.log(ex);
+  }
+}
+
+function closeInvitePopUp() {
+  const pop_up = document.getElementById("pop-up");
+  const bg_cont = document.getElementById("pop-up-bg");
+
+  document.body.removeChild(pop_up);
+  document.body.removeChild(bg_cont);
+}
