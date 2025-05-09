@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace InkSync.Application.Utils;
 
-internal static class PasswordHasher
+public static class PasswordHasher
 {
     private static readonly PasswordHasher<object> _passwordHasher = new();
 
