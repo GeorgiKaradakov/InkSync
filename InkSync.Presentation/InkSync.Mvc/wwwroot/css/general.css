@@ -22,3 +22,30 @@ head, body, :root{
 .side-text {
   @apply transition-opacity duration-300 opacity-100;
 }
+
+.bg-invitation {
+  background-image: url('/assets/invitation-background.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.animated-text {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff6ec4;
+  animation: colorFade 3s ease-in-out infinite alternate;
+}
+
+@keyframes colorFade {
+  0% {
+    color: #ff6ec4;
+  }
+  50% {
+    color: #7873f5;
+  }
+  100% {
+    color: #4ADEDE;
+  }
+}
