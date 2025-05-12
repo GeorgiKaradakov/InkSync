@@ -41,7 +41,9 @@ public class RefreshTokensMiddleware
         if (string.IsNullOrEmpty(token))
         {
             Console.WriteLine("[Middleware] No access token in session.");
-            context.Response.Redirect("/Auth");
+            context.Response.Redirect(
+                $"/Auth?returnUrl={Uri.EscapeDataString(context.Request.Path + context.Request.QueryString)}"
+            );
             return;
         }
 
@@ -78,14 +80,18 @@ public class RefreshTokensMiddleware
                 catch (Exception ex)
                 {
                     Console.WriteLine($"[Middleware] Token refresh failed: {ex.Message}");
-                    context.Response.Redirect("/Auth");
+                    context.Response.Redirect(
+                        $"/Auth?returnUrl={Uri.EscapeDataString(context.Request.Path + context.Request.QueryString)}"
+                    );
                     return;
                 }
             }
             else
             {
                 Console.WriteLine("[Middleware] No refresh token in cookies.");
-                context.Response.Redirect("/Auth");
+                context.Response.Redirect(
+                    $"/Auth?returnUrl={Uri.EscapeDataString(context.Request.Path + context.Request.QueryString)}"
+                );
                 return;
             }
         }

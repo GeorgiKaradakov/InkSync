@@ -7,11 +7,6 @@ public class UserRepository : IUserRepository
 {
     public async Task<User?> CreateUserAsync(User user)
     {
-        if (await EmailExistsAsync(user.Email))
-        {
-            throw new ArgumentException("User with this email already exists!");
-        }
-
         var conn = DBContext.GetConnection();
 
         string query =
@@ -194,7 +189,7 @@ public class UserRepository : IUserRepository
         }
     }
 
-    private async Task<bool> EmailExistsAsync(string email)
+    public async Task<bool> EmailExistsAsync(string email)
     {
         using var conn = DBContext.GetConnection();
 

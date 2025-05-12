@@ -40,7 +40,6 @@ public class AuthServiceTests
     [TestMethod]
     public async Task LoginUser_ShouldReturnAuthResponse_WhenValidCredentials()
     {
-        // Arrange
         var password = "SecurePass123!";
         var userDto = new LoginUserDTO { Email = "user@example.com", Password = password };
         var user = new User(
@@ -64,10 +63,8 @@ public class AuthServiceTests
             );
         _tokenServiceMock.Setup(t => t.GenerateJwtToken(user)).Returns("access-token");
 
-        // Act
         var result = await _authService.LoginUser(userDto);
 
-        // Assert
         Assert.AreEqual("access-token", result.AccessToken);
         Assert.AreEqual("refresh123", result.RefreshToken);
         Assert.AreEqual(user.ID, result.UserId);

@@ -21,13 +21,12 @@ public class TokenServiceTests
     [TestInitialize]
     public void Setup()
     {
-        // Set environment variables
         Environment.SetEnvironmentVariable("Issuer", "TestIssuer");
         Environment.SetEnvironmentVariable("Audience", "TestAudience");
         Environment.SetEnvironmentVariable(
             "SecretKey",
             "1234567890123456789012345678901234567890123456789012345678901234"
-        ); // 20+ chars
+        );
         Environment.SetEnvironmentVariable("LifeTime", "60");
 
         _userRepoMock = new Mock<IUserRepository>();
@@ -39,7 +38,6 @@ public class TokenServiceTests
     [TestMethod]
     public void GenerateJwtToken_ShouldReturnValidToken()
     {
-        // Arrange
         var user = new User(
             Guid.NewGuid(),
             "Test",
@@ -49,10 +47,8 @@ public class TokenServiceTests
             "passHash"
         );
 
-        // Act
         var token = _tokenService.GenerateJwtToken(user);
 
-        // Assert
         Assert.IsFalse(string.IsNullOrEmpty(token));
         var handler = new JwtSecurityTokenHandler();
         var readToken = handler.ReadJwtToken(token);
@@ -63,10 +59,8 @@ public class TokenServiceTests
     [TestMethod]
     public void GenerateRefreshToken_ShouldReturn64ByteBase64String()
     {
-        // Act
         var refresh = _tokenService.GenerateRefreshToken();
 
-        // Assert
         Assert.IsFalse(string.IsNullOrEmpty(refresh.RefreshToken));
         Assert.IsTrue(refresh.ExpiresAt > DateTime.UtcNow);
         var bytes = Convert.FromBase64String(refresh.RefreshToken);
@@ -76,7 +70,6 @@ public class TokenServiceTests
     [TestMethod]
     public void ValidateJwt_ShouldReturnClaimsPrincipal_WhenTokenIsValid()
     {
-        // Arrange
         var user = new User(
             Guid.NewGuid(),
             "Test",
@@ -88,10 +81,8 @@ public class TokenServiceTests
 
         var token = _tokenService.GenerateJwtToken(user);
 
-        // Act
         var principal = _tokenService.ValidateJwt(token);
 
-        // Assert
         Assert.IsNotNull(principal);
         Assert.AreEqual(user.Email, principal.FindFirst(ClaimTypes.Email)?.Value);
         Assert.AreEqual(user.UserName, principal.FindFirst(ClaimTypes.Name)?.Value);
@@ -100,7 +91,6 @@ public class TokenServiceTests
     [TestMethod]
     public async Task SaveRefreshToken_ShouldCallRepo()
     {
-        // Arrange
         var dto = new UserTokensDTO
         {
             Id = Guid.NewGuid(),
@@ -116,10 +106,8 @@ public class TokenServiceTests
             .ReturnsAsync("OK")
             .Verifiable();
 
-        // Act
         await _tokenService.SaveRefreshToken(dto);
 
-        // Assert
         _tokenRepoMock.Verify(r => r.SaveRefreshTokenAsync(It.IsAny<UserTokens>()), Times.Once);
     }
 }

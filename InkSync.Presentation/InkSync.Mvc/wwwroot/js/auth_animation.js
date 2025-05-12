@@ -183,3 +183,31 @@ function toggleAnimation(isSwitched) {
       : `Already have an account?<a id="switch-btn" class="ml-2 text-indigo-500 font-bold hover:cursor-pointer underline">Log In</a>`;
   }, 250);
 }
+
+async function handleAuthFormSubmit(event) {
+  event.preventDefault(); // Prevent normal form submission
+
+  const form = event.target;
+  const formData = new FormData(form);
+
+  // Add returnUrl manually to the FormData
+  const returnUrl =
+    new URLSearchParams(window.location.search).get("returnUrl") || "/";
+  formData.set("Item2.returnUrl", returnUrl);
+
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: formData,
+    });
+
+    if (response.redirected) {
+      window.location.href = response.url;
+    } else {
+      const html = await response.text();
+      document.documentElement.innerHTML = html; // fallback: replace body if needed
+    }
+  } catch (err) {
+    console.error("Login failed", err);
+  }
+}

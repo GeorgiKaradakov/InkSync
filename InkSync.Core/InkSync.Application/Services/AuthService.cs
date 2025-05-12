@@ -72,6 +72,11 @@ public class AuthService : IAuthService
     {
         try
         {
+            if (await _repo.EmailExistsAsync(userDTO.Email))
+            {
+                throw new ArgumentException("User with this email already exists!");
+            }
+
             var user = await _repo.CreateUserAsync(MapperUtil.MapRegisterDtoToUser(userDTO));
 
             if (user is null)

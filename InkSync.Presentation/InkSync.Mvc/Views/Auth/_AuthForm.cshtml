@@ -9,13 +9,14 @@
 
 @Html.ValidationMessage("Item2", "", new {@class = validationClass})
 
-<form id="auth-form" method="POST" class="@(invalidCredentials ? "pt-[3%]" : "pt-[13%]") w-full font-bold @(ViewData.ModelState?.IsValid == false ? "space-y-2 max-2xl:space-y-2" : "space-y-5 max-2xl:space-y-3")  max-2xl:pt-[13%]" asp-action="Register">
+<form id="auth-form" onsubmit="handleAuthFormSubmit(event)" method="POST" class="@(invalidCredentials ? "pt-[3%]" : "pt-[13%]") w-full font-bold @(ViewData.ModelState?.IsValid == false ? "space-y-2 max-2xl:space-y-2" : "space-y-5 max-2xl:space-y-3")  max-2xl:pt-[13%]" asp-action="Register">
 
     @Html.ValidationSummary(true, "", new {@class="text-red-400"})
 
   <!-- needed in the js -->
   <input type="hidden" id="has-login-errors" value="@hasLoginErrors.ToString().ToLower()" />
   <input type="hidden" id="has-register-errors" value="@hasRegisterErrors.ToString().ToLower()" />
+  <input type="hidden" name="Item2.returnUrl" value="@ViewBag.ReturnUrl">
 
   <div class="w-full flex justify-between items-center space-x-4 max-2xl:space-x-3">
       <div class="w-full">

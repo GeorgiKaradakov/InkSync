@@ -22,15 +22,12 @@ public class WhiteBoardStateServiceTests
     [TestMethod]
     public void GetState_ShouldReturnCorrectState()
     {
-        // Arrange
         var boardId = Guid.NewGuid();
         var state = new WhiteBoardState(boardId, new List<Stroke>());
         _repoMock.Setup(r => r.GetState(boardId)).Returns(state);
 
-        // Act
         var result = _service.GetState(boardId);
 
-        // Assert
         Assert.IsNotNull(result);
         Assert.AreEqual(boardId, result.ID);
         Assert.AreEqual(0, result.FreeHandDrawings.Count);
@@ -39,23 +36,20 @@ public class WhiteBoardStateServiceTests
     [TestMethod]
     public void AddStroke_ShouldAddStrokeAndSave()
     {
-        // Arrange
         var boardId = Guid.NewGuid();
         var stroke = new Stroke(
             Guid.NewGuid(),
             new List<Domain.ValueObjects.Point>() { new Domain.ValueObjects.Point() },
             "black",
             12
-        ); // You can add properties if Stroke has any
+        );
         var state = new WhiteBoardState(boardId, new List<Stroke>());
 
         _repoMock.Setup(r => r.GetState(boardId)).Returns(state);
         _repoMock.Setup(r => r.SaveState(boardId, It.IsAny<WhiteBoardState>())).Verifiable();
 
-        // Act
         _service.AddStroke(boardId, stroke);
 
-        // Assert
         Assert.AreEqual(1, state.FreeHandDrawings.Count);
         Assert.AreSame(stroke, state.FreeHandDrawings[0]);
         _repoMock.Verify(r => r.SaveState(boardId, state), Times.Once);

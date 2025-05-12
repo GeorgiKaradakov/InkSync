@@ -17,14 +17,18 @@ public class AuthController : Controller
         this._service = _service;
     }
 
-    public IActionResult Index()
+    public IActionResult Index(string? returnUrl = null)
     {
+        ViewBag.ReturnUrl = returnUrl ?? "/";
         Tuple<RegisterUserDTO, LoginUserDTO> model = new(new RegisterUserDTO(), new LoginUserDTO());
         return View(model);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login([Bind(Prefix = "Item2")] LoginUserDTO userDTO)
+    public async Task<IActionResult> Login(
+        [Bind(Prefix = "Item2")] LoginUserDTO userDTO,
+        [FromForm(Name = "Item2.returnUrl")] string? returnUrl
+    )
     {
         if (!ModelState.IsValid)
         {
@@ -52,7 +56,7 @@ public class AuthController : Controller
                 }
             );
 
-            return RedirectToAction("Index", "MyWhiteboards");
+            return Redirect(returnUrl ?? "/");
         }
         catch (ArgumentException ex)
         {
@@ -65,7 +69,10 @@ public class AuthController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Register([Bind(Prefix = "Item1")] RegisterUserDTO userDTO)
+    public async Task<IActionResult> Register(
+        [Bind(Prefix = "Item1")] RegisterUserDTO userDTO,
+        [FromForm(Name = "Item2.returnUrl")] string? returnUrl
+    )
     {
         if (!ModelState.IsValid)
         {
@@ -93,6 +100,6 @@ public class AuthController : Controller
             }
         );
 
-        return RedirectToAction("Index", "MyWhiteboards");
+        return Redirect(returnUrl ?? "/");
     }
 }
