@@ -38,7 +38,7 @@ const info = {
           <div class="absolute right-0 top-0 h-full w-80 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
         </div>
 
-        <div class="py-2 w-1/4 bg-indigo-500 flex justify-center items-center text-white font-semibold rounded-lg space-x-2 select-none hover:cursor-pointer hover:bg-indigo-600">
+        <div class="py-2 w-1/4 bg-indigo-500 flex justify-center items-center text-white font-semibold rounded-lg space-x-2 select-none hover:cursor-pointer hover:bg-indigo-600" onclick="copyLink()">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide font-bold lucide-link-icon lucide-link"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           <p class="text-white font-semibold ">Copy link</p>
         </div>
@@ -46,8 +46,7 @@ const info = {
 
       <div class="p-3 flex justify-between items-center rounded-lg ">
         <p class="text-lg text-neutral-500 ">What kind of access would you want to give?</p>
-        <select class="py-2 px-3 border-1 border-neutral-700 rounded-lg hover:cursor-pointer">
-          <option name="role">No Access</option>
+        <select id="role-val" class="py-2 px-3 border-1 border-neutral-700 rounded-lg hover:cursor-pointer">
           <option name="role">Editor</option>
           <option name="role">Viewer</option>
         </select>
@@ -109,4 +108,30 @@ function closeInvitePopUp() {
 
   document.body.removeChild(pop_up);
   document.body.removeChild(bg_cont);
+}
+
+async function copyLink() {
+  try {
+    const role = document.getElementById("role-val").value;
+
+    const response = await fetch("/WhiteBoard/GetInvitationLink", {
+      method: "POST",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(role),
+    });
+    const data = await response.json();
+
+    if (data.link) {
+      await navigator.clipboard.writeText(data.link.result);
+      alert("Invitation link copied to clipboard!");
+    } else {
+      alert("Failed to get the invitation link.");
+    }
+  } catch (error) {
+    console.error("Error copying link:", error);
+    alert("Something went wrong.");
+  }
 }

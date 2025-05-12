@@ -56,12 +56,14 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IWhiteboardService, WhiteboardService>();
+builder.Services.AddScoped<IInviteService, InviteService>();
 
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
 builder.Services.AddScoped<ITokenRepository, TokenRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IWhiteboardRepository, WhiteboardRepository>();
+builder.Services.AddScoped<IInviteRepository, InviteRepository>();
 
 //session
 builder.Services.AddDistributedMemoryCache();

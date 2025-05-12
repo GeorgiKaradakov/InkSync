@@ -6,7 +6,9 @@ namespace InkSync.Mvc.Controllers;
 [AllowAnonymous]
 public class InvitationPage : Controller
 {
-    public IActionResult Index()
+    [HttpGet]
+    [Route("InvitationPage/Index/{id}")]
+    public IActionResult Index(Guid ID)
     {
         return View();
     }
