@@ -1,10 +1,12 @@
+using InkSync.Application.DTOs;
 using InkSync.Domain.Entities;
 
 namespace InkSync.Application.Abstraction;
 
 public interface IInviteService
 {
-    public Task<string> CreateInvite(Guid InviterID, string role, string? InviteeEmail = null);
-    public Task<Invite> GetInvite(Guid ID);
-    public Task DeleteInvite(Invite invite);
+    public Task<string> CreateInvite(InviteDTO dto, string? InviteeEmail = null);
+    public Task<InviteDTO?> CheckIfInviteForUser(string inviterEmail, string? inviteeEmail = null);
+    public Task<InviteDTO> GetInvite(Guid ID);
+    public Task DeleteInvite(InviteDTO invite);
 }

@@ -1,4 +1,5 @@
 using InkSync.Application.Abstraction;
+using InkSync.Application.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InkSync.Mvc.Controllers;
@@ -25,14 +26,24 @@ public class WhiteBoardController : Controller
         return PartialView("_InvitePopUp");
     }
 
-    public IActionResult GetInvitationLink([FromBody] string role)
+    public IActionResult GetInvitationLink([FromBody] Dictionary<string, string> body)
     {
+        var role = body["role"];
+        var whiteboardID = Guid.Parse(body["whiteboardID"]);
+
         var claims = this._tokenService.GetUserInfoFromClaim(
             HttpContext.Session.GetString("access_token"),
             new[] { "id" }
         );
 
-        var inviteLink = this._inviteService.CreateInvite(Guid.Parse(claims["id"]), role);
+        var inviteLink = this._inviteService.CreateInvite(
+            new InviteDTO
+            {
+                InviterID = Guid.Parse(claims["id"]),
+                Role = role,
+                WhiteboardID = whiteboardID,
+            }
+        );
         return Json(new { link = inviteLink });
     }
 }

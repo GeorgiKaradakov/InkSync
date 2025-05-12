@@ -1,3 +1,5 @@
+@using InkSync.Application.DTOs;
+@model InviteDTO
 @{
   Layout = null;
 }
@@ -15,21 +17,23 @@
     <div class="py-4 px-3 bg-neutral-800 min-w-[455px] max-w-[470px] min-h-[480px] max-h-[480px] min- text-white text-2xl font-bold rounded-xl space-y-5">
       <div class="flex flex-col items-center text-center">
         <p>You have been invited to</p>
-        <p class="animated-text text-2xl">karadakovg@gmail.com</p>
+        <p class="animated-text text-2xl">@Model.InviterEmail</p>
         <p>whiteboard</p>
       </div>
 
       <img class="m-auto w-5/7" src="~/assets/collaborative-illustration.jpg" alt="placeholder">
 
-      <div class="mt-10 h-full flex justify-center items-end space-x-6">
-        <div class="px-3 py-2 bg-neutral-500 hover:cursor-pointer hover:bg-neutral-600 rounded-lg select-none">
+      <div id="form-cont" class="mt-10 h-full flex justify-center items-end space-x-6" data-whiteboard-id="@Model.WhiteboardID" data-invite-id="@Model.ID">
+        <div class="px-3 py-2 bg-neutral-500 hover:cursor-pointer hover:bg-neutral-600 rounded-lg select-none" onclick="DeclineInvitation()">
           <p class="">Go Back</p>
         </div>
         
-        <div class="px-3 py-2 bg-indigo-500 hover:cursor-pointer hover:bg-indigo-600 rounded-lg select-none">
+        <div class="px-3 py-2 bg-indigo-500 hover:cursor-pointer hover:bg-indigo-600 rounded-lg select-none" onclick="AcceptInvitation()">
           <p class="">Join Whiteboard</p>
         </div>
       </div>
     </div>
+
+    <script src="~/js/joinWhiteboard.js"></script>
   </body>
 </html>

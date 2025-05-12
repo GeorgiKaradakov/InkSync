@@ -89,6 +89,23 @@ public static class MapperUtil
         };
     }
 
+    public static Invite MapToInvite(DTOs.InviteDTO dto)
+    {
+        return new Invite(dto.ID, dto.InviterID, null, dto.Role, dto.WhiteboardID);
+    }
+
+    public static InviteDTO MapToInviteDTO(Invite invite, string? inviterEmail = null)
+    {
+        return new InviteDTO
+        {
+            ID = invite.ID,
+            InviterID = invite.InviterID,
+            Role = invite.Role,
+            WhiteboardID = invite.WhiteboardID,
+            InviterEmail = inviterEmail,
+        };
+    }
+
     private static string GenerateUserName(string firstName, string lastName)
     {
         return $"{Char.ToLower(firstName[0])}{lastName.ToLower()}{new Random().Next(100, 100000)}";

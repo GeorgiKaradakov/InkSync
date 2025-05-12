@@ -1,6 +1,7 @@
 using InkSync.Domain.Entities;
 using InkSync.Domain.Repositories;
 using InkSync.Infrastructure.DB;
+using Microsoft.Data.SqlClient;
 
 namespace InkSync.Infrastructure.Repositories;
 
@@ -86,7 +87,16 @@ public class WhiteboardRepository : IWhiteboardRepository
                 baseQuery += " AND WW.IsOwner = 1 AND W.IsTrashed = 0";
                 break;
             case "shared":
-                baseQuery += " AND WW.IsOwner = 0 AND W.IsTrashed = 0";
+                baseQuery =
+                    @"
+            SELECT W.* FROM Whiteboards W
+            INNER JOIN WhiteboardsUsers WW ON W.ID = WW.WhiteboardID
+            WHERE WW.UserID = @userId AND W.IsTrashed = 0
+            AND (
+                SELECT COUNT(*) FROM WhiteboardsUsers
+                WHERE WhiteboardID = W.ID
+            ) > 1
+        ";
                 break;
             case "trashed":
                 baseQuery += " AND W.IsTrashed = 1";
@@ -214,6 +224,46 @@ public class WhiteboardRepository : IWhiteboardRepository
         {
             if (conn is not null)
                 await conn.CloseAsync();
+        }
+    }
+
+    public async Task JoinWhiteboardAsync(Guid whiteboardId, Guid userId, bool isOwner = false)
+    {
+        using var conn = DBContext.GetConnection();
+        string query =
+            @"
+        INSERT INTO WhiteboardsUsers (ID, WhiteboardID, UserID, IsOwner)
+        VALUES (@id, @whiteboardId, @userId, @isOwner);
+    ";
+
+        var parameters = new Dictionary<string, object>
+        {
+            { "@id", Guid.NewGuid() },
+            { "@whiteboardId", whiteboardId },
+            { "@userId", userId },
+            { "@isOwner", isOwner },
+        };
+
+        using var cmd = DBContext.CreateCommand(query, conn, parameters);
+
+        try
+        {
+            if (conn.State != System.Data.ConnectionState.Open)
+                await conn.OpenAsync();
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+        catch (SqlException ex) when (ex.Number == 2627) // Unique constraint violation
+        {
+            throw new ArgumentException("User already joined this whiteboard.");
+        }
+        catch (Exception ex)
+        {
+            throw new ArgumentException($"Failed to join whiteboard: {ex.Message}");
+        }
+        finally
+        {
+            await conn.CloseAsync();
         }
     }
 

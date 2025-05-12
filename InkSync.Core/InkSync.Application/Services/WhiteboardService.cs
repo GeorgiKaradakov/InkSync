@@ -64,6 +64,19 @@ public class WhiteboardService : IWhiteboardService
         }
     }
 
+    public async Task<bool> JoinWhiteboard(Guid whiteboardId, Guid userId)
+    {
+        try
+        {
+            await _whiteboardRepository.JoinWhiteboardAsync(whiteboardId, userId);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            return false;
+        }
+    }
+
     public async Task DeleteWhiteboard(Guid id)
     {
         try

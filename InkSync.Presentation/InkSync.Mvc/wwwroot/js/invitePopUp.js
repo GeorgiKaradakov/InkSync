@@ -113,6 +113,8 @@ function closeInvitePopUp() {
 async function copyLink() {
   try {
     const role = document.getElementById("role-val").value;
+    const url = window.location.pathname.split("/");
+    const whiteboardID = url[url.length - 1];
 
     const response = await fetch("/WhiteBoard/GetInvitationLink", {
       method: "POST",
@@ -120,7 +122,10 @@ async function copyLink() {
         "X-Requested-With": "XMLHttpRequest",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(role),
+      body: JSON.stringify({
+        role: role,
+        whiteboardID: whiteboardID,
+      }),
     });
     const data = await response.json();
 
