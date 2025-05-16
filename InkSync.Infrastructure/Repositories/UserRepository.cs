@@ -225,8 +225,43 @@ public class UserRepository : IUserRepository
         }
     }
 
-    public Task<User?> UpdateUserInfoAsync(User user)
+    public async Task<IEnumerable<string>> GetUserEmails(string query)
     {
-        throw new NotImplementedException();
+        using var conn = DBContext.GetConnection();
+
+        string sql_query =
+            @"
+          SELECT Email FROM Users
+          WHERE Email LIKE @query;
+        ";
+
+        using var cmd = DBContext.CreateCommand(
+            sql_query,
+            conn,
+            new Dictionary<string, object> { { "@query", query + '%' } }
+        );
+
+        try
+        {
+            if (conn.State != System.Data.ConnectionState.Open)
+                await conn.OpenAsync();
+
+            using var reader = await cmd.ExecuteReaderAsync();
+
+            if (!reader.HasRows)
+                return Enumerable.Empty<string>();
+
+            List<string> list = new List<string>();
+            while (await reader.ReadAsync())
+            {
+                list.Add(reader.GetString(0));
+            }
+
+            return list;
+        }
+        catch (ArgumentException ex)
+        {
+            throw new ArgumentException(ex.Message);
+        }
     }
 }

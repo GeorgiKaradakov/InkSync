@@ -28,4 +28,6 @@ public class RegisterUserDTO
     [Required]
     [Range(typeof(bool), "true", "true", ErrorMessage = "You must accept the terms")]
     public bool AgreeTermsAndConditions { get; set; }
+
+    public string ReturnUrl { get; set; } = "/";
 }

@@ -16,7 +16,8 @@
   <!-- needed in the js -->
   <input type="hidden" id="has-login-errors" value="@hasLoginErrors.ToString().ToLower()" />
   <input type="hidden" id="has-register-errors" value="@hasRegisterErrors.ToString().ToLower()" />
-  <input type="hidden" name="Item2.returnUrl" value="@ViewBag.ReturnUrl">
+  <input type="hidden" data-auth="login-only" asp-for="@Model.Item2.ReturnUrl" value="@ViewBag.ReturnUrl">
+  <input type="hidden" data-auth="register-only" asp-for="@Model.Item1.ReturnUrl" value="@ViewBag.ReturnUrl">
 
   <div class="w-full flex justify-between items-center space-x-4 max-2xl:space-x-3">
       <div class="w-full">

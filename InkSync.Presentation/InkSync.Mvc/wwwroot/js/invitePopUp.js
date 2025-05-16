@@ -1,8 +1,14 @@
+const email_cont = (email) => `
+    <div class="p-2 flex justify-start items-center space-x-4 rounded-xl hover:bg-neutral-200" onclick="selectEmail('${email}')">
+      <img class="w-10 h-10 rounded-full" src="/assets/user-icon-placeholder.png" alt="placeholder">
+      <p class="font-semibold text-lg select-none">${email}</p>
+    </div>
+`;
 const info = {
   invite: `
     <p class="my-4 w-full text-center text-4xl text-semibold">Send an invitation</p>
     <form class="mt-2 px-3 py-2 w-full h-[75%] rounded-b-2xl space-y-3">
-      <input class="pl-3 py-3 w-full text-lg text-neutral-700 border-1 border-neutral-700 rounded-lg outline-none" type="text" name="email" placeholder="The email of the invitee">
+      <input id="email-input-invite" class="pl-3 py-3 w-full text-lg text-neutral-700 border-1 border-neutral-700 rounded-lg outline-none" type="text" name="email" placeholder="The email of the invitee" oninput="getAutoComplete(this.value)">
 
       <div class="p-3 py-3 flex justify-between items-center rounded-lg">
         <p class="text-lg text-neutral-500 ">What kind of access would you want to give?</p>
@@ -20,7 +26,7 @@ const info = {
         </div>
         
         <div class="w-1/3 h-[50px] flex justify-center items-center bg-indigo-600 rounded-lg hover:cursor-pointer hover:bg-indigo-700">
-          <p class="text-white font-semibold text-lg">Invite member</p>
+          <input type="submit" class="text-white font-semibold text-lg" value="Invite member">
         </div>
 
       </div>
@@ -108,6 +114,47 @@ function closeInvitePopUp() {
 
   document.body.removeChild(pop_up);
   document.body.removeChild(bg_cont);
+}
+
+function selectEmail(email) {
+  const email_input = document.getElementById("email-input-invite");
+  const autocomplete_cont = document.getElementById("autocomplete-email");
+
+  email_input.value = email;
+  autocomplete_cont.innerHTML = "";
+  autocomplete_cont.classList.add("hidden");
+}
+
+async function getAutoComplete(query) {
+  fetch("/WhiteBoard/GetUserEmails", {
+    method: "POST",
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(query),
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error("Failed to fetch user emails");
+      return res.json();
+    })
+    .then((data) => {
+      const cont = document.getElementById("autocomplete-email");
+      if (data.length === 0) {
+        cont.classList.add("hidden");
+        cont.innerHTML = "";
+        return;
+      }
+
+      cont.classList.remove("hidden");
+      cont.innerHTML = "";
+      for (const email of data) {
+        cont.insertAdjacentHTML("beforeend", email_cont(email));
+      }
+    })
+    .catch((err) => {
+      console.error("Autocomplete error:", err);
+    });
 }
 
 async function copyLink() {

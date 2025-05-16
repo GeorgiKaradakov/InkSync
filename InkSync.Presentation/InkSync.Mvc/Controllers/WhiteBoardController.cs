@@ -7,12 +7,18 @@ namespace InkSync.Mvc.Controllers;
 public class WhiteBoardController : Controller
 {
     private readonly IInviteService _inviteService;
+    private readonly IUserService _userService;
     private readonly ITokenService _tokenService;
 
-    public WhiteBoardController(IInviteService inviteService, ITokenService tokenService)
+    public WhiteBoardController(
+        IInviteService inviteService,
+        ITokenService tokenService,
+        IUserService userService
+    )
     {
         this._inviteService = inviteService;
         this._tokenService = tokenService;
+        this._userService = userService;
     }
 
     public IActionResult Index(Guid ID)
@@ -45,5 +51,12 @@ public class WhiteBoardController : Controller
             }
         );
         return Json(new { link = inviteLink });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> GetUserEmails([FromBody] string query)
+    {
+        Console.WriteLine(query);
+        return Json(await _userService.GetUserEmails(query));
     }
 }

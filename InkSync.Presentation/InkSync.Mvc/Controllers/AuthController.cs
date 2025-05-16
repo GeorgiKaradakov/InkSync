@@ -25,10 +25,7 @@ public class AuthController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login(
-        [Bind(Prefix = "Item2")] LoginUserDTO userDTO,
-        [FromForm(Name = "Item2.returnUrl")] string? returnUrl
-    )
+    public async Task<IActionResult> Login([Bind(Prefix = "Item2")] LoginUserDTO userDTO)
     {
         if (!ModelState.IsValid)
         {
@@ -56,7 +53,7 @@ public class AuthController : Controller
                 }
             );
 
-            return Redirect(returnUrl ?? "/");
+            return Redirect(userDTO.ReturnUrl ?? "/");
         }
         catch (ArgumentException ex)
         {
@@ -69,10 +66,7 @@ public class AuthController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Register(
-        [Bind(Prefix = "Item1")] RegisterUserDTO userDTO,
-        [FromForm(Name = "Item2.returnUrl")] string? returnUrl
-    )
+    public async Task<IActionResult> Register([Bind(Prefix = "Item1")] RegisterUserDTO userDTO)
     {
         if (!ModelState.IsValid)
         {
@@ -100,6 +94,6 @@ public class AuthController : Controller
             }
         );
 
-        return Redirect(returnUrl ?? "/");
+        return Redirect(userDTO.ReturnUrl ?? "/");
     }
 }

@@ -32,6 +32,14 @@ public class UserService : IUserService
         return user is null ? null : MapperUtil.MapToUserDTO(user);
     }
 
+    public async Task<IEnumerable<string>> GetUserEmails(string query)
+    {
+        if (query.Length == 0)
+            return Enumerable.Empty<string>();
+
+        return await _userRepo.GetUserEmails(query);
+    }
+
     public Task<UserDTO?> UpdateUserInfoAsync(UserDTO user)
     {
         throw new NotImplementedException();
