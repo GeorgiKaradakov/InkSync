@@ -37,23 +37,25 @@ public class InvitationPageController : Controller
         return View(model: invite);
     }
 
-    public async Task<IActionResult> AcceptInvitation([FromBody] string WhiteboardID)
+    public async Task<IActionResult> AcceptInvitation([FromBody] string InviteID)
     {
         var claims = _tokenService.GetUserInfoFromClaim(
             HttpContext.Session.GetString("access_token"),
             new[] { "id" }
         );
 
-        if (
-            await _whiteboardService.JoinWhiteboard(
-                Guid.Parse(WhiteboardID),
-                Guid.Parse(claims["id"])
-            )
-        )
-        {
-            return RedirectToAction("Index", "WhiteBoard", new { id = Guid.Parse(WhiteboardID) });
-        }
+        var whiteboardID = await _inviteService.AcceptInvite(
+            Guid.Parse(InviteID),
+            Guid.Parse(claims["id"])
+        );
 
-        return RedirectToAction("MyProjects", "MyWhiteboards", Guid.Parse(claims["id"]));
+        if (whiteboardID is not null)
+            return RedirectToAction("Index", "WhiteBoard", new { id = whiteboardID });
+
+        return RedirectToAction(
+            "MyProjects",
+            "MyWhiteboards",
+            new { id = Guid.Parse(claims["id"]) }
+        );
     }
 }

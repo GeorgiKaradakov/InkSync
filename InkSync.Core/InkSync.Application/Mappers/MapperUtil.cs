@@ -106,6 +106,33 @@ public static class MapperUtil
         };
     }
 
+    public static Notification MapToNotification(NotificationDTO dto)
+    {
+        return new Notification(
+            dto.ID,
+            dto.ReceiverID,
+            dto.Message,
+            dto.SendAt,
+            dto.IsRead,
+            dto.IsInvite,
+            dto.InviteID
+        );
+    }
+
+    public static NotificationDTO MapToNotificationDTO(Notification notif)
+    {
+        return new NotificationDTO
+        {
+            ID = notif.ID,
+            ReceiverID = notif.ReceiverID,
+            Message = notif.Message,
+            SendAt = notif.SendAt,
+            IsRead = notif.IsRead,
+            IsInvite = notif.IsInvite,
+            InviteID = notif.InviteID,
+        };
+    }
+
     private static string GenerateUserName(string firstName, string lastName)
     {
         return $"{Char.ToLower(firstName[0])}{lastName.ToLower()}{new Random().Next(100, 100000)}";

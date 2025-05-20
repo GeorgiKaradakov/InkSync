@@ -1,6 +1,6 @@
 async function AcceptInvitation() {
-  const whiteboardId =
-    document.getElementById("form-cont").dataset.whiteboardId;
+  const urlParts = window.location.pathname.split("/");
+  const InviteID = urlParts[urlParts.length - 1];
 
   try {
     const response = await fetch("/InvitationPage/AcceptInvitation", {
@@ -8,7 +8,7 @@ async function AcceptInvitation() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(whiteboardId),
+      body: JSON.stringify(InviteID),
     });
 
     if (response.redirected) {

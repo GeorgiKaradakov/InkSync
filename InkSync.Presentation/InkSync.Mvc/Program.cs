@@ -6,6 +6,7 @@ using InkSync.Infrastructure.Hubs;
 using InkSync.Infrastructure.MiddleWare;
 using InkSync.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 
 DotNetEnv.Env.LoadMulti(new[] { "../../InkSync.Infrastructure/.env.infra", "./.env.present" });
@@ -57,6 +58,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IWhiteboardService, WhiteboardService>();
 builder.Services.AddScoped<IInviteService, InviteService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 //Add Domain Repositories
 builder.Services.AddScoped<IWhiteBoardStateRepository, WhiteBoardStateRepository>();
@@ -64,6 +66,10 @@ builder.Services.AddScoped<ITokenRepository, TokenRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IWhiteboardRepository, WhiteboardRepository>();
 builder.Services.AddScoped<IInviteRepository, InviteRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+
+//user id provider
+builder.Services.AddSingleton<IUserIdProvider, JwtIDProvider>();
 
 //session
 builder.Services.AddDistributedMemoryCache();
@@ -94,6 +100,7 @@ app.UseRouting();
 app.UseCors();
 
 app.MapHub<WhiteBoardHub>("/whiteboard-hub");
+app.MapHub<NotificationHub>("/notification-hub");
 
 app.UseSession();
 app.UseMiddleware<RefreshTokensMiddleware>();

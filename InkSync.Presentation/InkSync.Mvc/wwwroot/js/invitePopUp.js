@@ -4,18 +4,20 @@ const email_cont = (email) => `
       <p class="font-semibold text-lg select-none">${email}</p>
     </div>
 `;
-const info = {
-  invite: `
+const info = (whiteboardId) => {
+  return {
+    invite: `
     <p class="my-4 w-full text-center text-4xl text-semibold">Send an invitation</p>
-    <form class="mt-2 px-3 py-2 w-full h-[75%] rounded-b-2xl space-y-3">
-      <input id="email-input-invite" class="pl-3 py-3 w-full text-lg text-neutral-700 border-1 border-neutral-700 rounded-lg outline-none" type="text" name="email" placeholder="The email of the invitee" oninput="getAutoComplete(this.value)">
+    <form action="/WhiteBoard/SendInvitation" method="POST" class="mt-2 px-3 py-2 w-full h-[75%] rounded-b-2xl space-y-3">
+      <input id="email-input-invite" class="pl-3 py-3 w-full text-lg text-neutral-700 border-1 border-neutral-700 rounded-lg outline-none" type="text" name="Email" placeholder="The email of the invitee" oninput="getAutoComplete(this.value)">
+      <input type="hidden" name="WhiteBoardID" value="${whiteboardId}">
 
       <div class="p-3 py-3 flex justify-between items-center rounded-lg">
         <p class="text-lg text-neutral-500 ">What kind of access would you want to give?</p>
-        <select class="py-2 px-3 border-1 border-neutral-700 rounded-lg hover:cursor-pointer">
-          <option name="role">No Access</option>
-          <option name="role">Editor</option>
-          <option name="role">Viewer</option>
+        <select name="Role" class="py-2 px-3 border-1 border-neutral-700 rounded-lg hover:cursor-pointer">
+          <option value="None">No Access</option>
+          <option value="Editor">Editor</option>
+          <option value="Viewer">Viewer</option>
         </select>
       </div>
 
@@ -33,7 +35,7 @@ const info = {
 
     </form>
 `,
-  link: `
+    link: `
     <p class="my-5 w-full text-center text-4xl">Invite by link</p>
 
     <div class="w-full h-full space-y-3">
@@ -61,20 +63,24 @@ const info = {
       <div class="mx-auto my-10 p-3 w-1/4 bg-neutral-300 text-2xl font-semibold text-center rounded-lg hover:bg-neutral-400 hover:cursor-pointer select-none" onclick="closeInvitePopUp()">Cancel</div>
     </div>
 `,
+  };
 };
 
 function initJS() {
   const radios = document.querySelectorAll("input[type=radio][name=tabs]");
+  const url = window.location.pathname.split("/");
+  const whiteboardID = url[url.length - 1];
   const info_cont = document.getElementById("info-cont");
   const bg_cont = document.getElementById("pop-up-bg");
 
   for (const radio of radios) {
+    const template = info(whiteboardID);
     if (radio.checked) {
-      info_cont.innerHTML = info[radio.id.split("-")[0]];
+      info_cont.innerHTML = template[radio.id.split("-")[0]];
     }
 
     radio.addEventListener("change", () => {
-      info_cont.innerHTML = info[radio.id.split("-")[0]];
+      info_cont.innerHTML = template[radio.id.split("-")[0]];
     });
   }
 
@@ -178,6 +184,7 @@ async function copyLink() {
 
     if (data.link) {
       await navigator.clipboard.writeText(data.link.result);
+      closeInvitePopUp();
       alert("Invitation link copied to clipboard!");
     } else {
       alert("Failed to get the invitation link.");

@@ -2,11 +2,11 @@
 @model List<WhiteboardDTO>
 
 @foreach(var wb in Model){
-<div class="h-1/4 min-h-[270px] max-xl:h-1/5 bg-neutral-800 rounded-lg space-y-1">
-  <a href="@Url.Action("Index", "WhiteBoard", new {id = wb.WhiteboardID})" class="p-2 flex justify-center items-center">
-    <img src="~/assets/placeholder-whiteboard-pic.png" width="340" alt="placeholder">
+<div class="h-fit bg-neutral-800 rounded-lg space-y-1">
+  <a href="@Url.Action("Index", "WhiteBoard", new {id = wb.WhiteboardID})" class="px-2 pt-2 flex justify-center items-center">
+    <img class="w-fit" src="~/assets/placeholder-whiteboard-pic.png" alt="placeholder">
   </a>
-  <div class="px-5 py-1 w-full flex justify-between items-center">
+  <div class="px-5 py-3 w-full flex justify-between items-center">
     <p class="text-neutral-200 font-bold text-lg">@wb.Name</p>
       <div class="flex justify-center items-center space-x-2">
         

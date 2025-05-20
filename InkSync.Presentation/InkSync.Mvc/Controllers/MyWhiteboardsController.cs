@@ -1,4 +1,5 @@
 using InkSync.Application.Abstraction;
+using InkSync.Application.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,16 +12,19 @@ public class MyWhiteboardsController : Controller
     private readonly ITokenService _tokenService;
     private readonly IUserService _userService;
     private readonly IWhiteboardService _whiteboardService;
+    private readonly INotificationService _notifService;
 
     public MyWhiteboardsController(
         ITokenService _tokenService,
         IUserService _userService,
-        IWhiteboardService _whiteboardService
+        IWhiteboardService _whiteboardService,
+        INotificationService notifService
     )
     {
         this._tokenService = _tokenService;
         this._userService = _userService;
         this._whiteboardService = _whiteboardService;
+        this._notifService = notifService;
     }
 
     public async Task<IActionResult> Index()
@@ -81,7 +85,7 @@ public class MyWhiteboardsController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> RestoreTask([FromBody] string whiteboardID)
+    public async Task<IActionResult> RestoreBoard([FromBody] string whiteboardID)
     {
         var userId = await GetUserID();
         var whiteboard = await _whiteboardService.GetWhiteboardByID(whiteboardID, userId);
@@ -105,7 +109,7 @@ public class MyWhiteboardsController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> DeleteTask([FromBody] string whiteboardId)
+    public async Task<IActionResult> DeleteBoard([FromBody] string whiteboardId)
     {
         try
         {
@@ -130,6 +134,15 @@ public class MyWhiteboardsController : Controller
             WhiteboardName
         );
         return RedirectToAction("Index", "WhiteBoard", new { id = whiteboard });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetNotifications()
+    {
+        var userId = await GetUserID();
+        var notifs = await _notifService.GetNotificationsForUser(Guid.Parse(userId));
+
+        return Json(notifs);
     }
 
     public IActionResult GetCreateWhiteboardForm()
@@ -164,7 +177,8 @@ public class MyWhiteboardsController : Controller
     //
     //     ViewBag.Username = "gkaradakovg12345";
     //     ViewBag.Name = "Georgi K.";
+    //     ViewBag.UserId = "27D5A7F6-6ADD-48C1-AB43-2CFBCCCD76F9";
     //
-    //     return "12345";
+    //     return ViewBag.UserId;
     // }
 }

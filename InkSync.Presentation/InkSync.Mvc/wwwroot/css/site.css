@@ -2,4 +2,11 @@
 
 @theme {
   --color-error-red: --alpha(#f87171 / 10%)
+
+    --breakpoint-xs: 480px;
+    --breakpoint-sm: 768px;
+    --breakpoint-lg: 1366px;
+    --breakpoint-xl: 1600px;
+    --breakpoint-2xl: 1846px;
+    --breakpoint-3xl: 1920px;
 }

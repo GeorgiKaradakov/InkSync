@@ -11,17 +11,27 @@ public class InviteService : IInviteService
 {
     private readonly IInviteRepository _inviteRepo;
     private readonly IUserRepository _userRepo;
+    private readonly IWhiteboardRepository _whiteboardRepo;
+    private readonly INotificationRepository _notifRepo;
 
-    public InviteService(IInviteRepository repo, IUserRepository userRepo)
+    public InviteService(
+        IInviteRepository repo,
+        IUserRepository userRepo,
+        IWhiteboardRepository whiteboardRepo,
+        INotificationRepository notifRepo
+    )
     {
         this._inviteRepo = repo;
         this._userRepo = userRepo;
+        this._whiteboardRepo = whiteboardRepo;
+        this._notifRepo = notifRepo;
     }
 
     public async Task<string> CreateInvite(InviteDTO dto, string? inviteeEmail = null)
     {
         User? user = await _userRepo.GetUserByEmailAsync(inviteeEmail is null ? "" : inviteeEmail);
         Invite invite = new Invite(
+            dto.ID,
             dto.InviterID,
             user is null ? null : user.ID,
             dto.Role,
@@ -75,6 +85,44 @@ public class InviteService : IInviteService
             invite = await _inviteRepo.CheckIfInviteIsForUser(inviterEmail, inviteeEmail);
 
         return MapperUtil.MapToInviteDTO(invite);
+    }
+
+    public async Task<Guid?> AcceptInvite(Guid InviteID, Guid UserID)
+    {
+        var invite = await _inviteRepo.GetInvite(InviteID);
+        if (invite is null)
+            return null;
+
+        try
+        {
+            await _whiteboardRepo.JoinWhiteboardAsync(invite.WhiteboardID, UserID);
+            await _notifRepo.DeleteNotificationByInviteId(InviteID);
+            await _inviteRepo.DeleteInvite(InviteID);
+
+            return invite.WhiteboardID;
+        }
+        catch (System.Exception)
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> DeclineInvite(Guid InviteID)
+    {
+        var invite = await _inviteRepo.GetInvite(InviteID);
+        if (invite is null)
+            return false;
+
+        try
+        {
+            await _notifRepo.DeleteNotificationByInviteId(InviteID);
+            await _inviteRepo.DeleteInvite(InviteID);
+            return true;
+        }
+        catch (System.Exception)
+        {
+            return false;
+        }
     }
 
     private string CreateUrl(Guid inviteID)

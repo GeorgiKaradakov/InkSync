@@ -29,7 +29,7 @@ async function deleteOnClick(whiteboardId) {
 
   try {
     const response = await fetch(
-      `/MyWhiteboards/${isTrashed ? "DeleteTask" : "MoveToDeleted"}?whiteboardID=${whiteboardId}`,
+      `/MyWhiteboards/${isTrashed ? "DeleteBoard" : "MoveToDeleted"}?whiteboardID=${whiteboardId}`,
       {
         method: "POST",
         headers: {
@@ -62,7 +62,7 @@ async function RestoreWhiteboard(whiteboardId) {
 
   try {
     const response = await fetch(
-      `/MyWhiteboards/RestoreTask?whiteboardID=${whiteboardId}`,
+      `/MyWhiteboards/RestoreBoard?whiteboardID=${whiteboardId}`,
       {
         method: "POST",
         headers: {

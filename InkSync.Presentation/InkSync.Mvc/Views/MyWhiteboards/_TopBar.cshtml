@@ -1,9 +1,9 @@
 <div class="px-10 py-2 w-full h-16 flex justify-between items-center bg-neutral-800">
 
   <!-- create button -->
-  <div class="px-4 w-28 h-12 flex justify-center items-center space-x-2 bg-violet-700 rounded-xl hover:cursor-pointer hover:bg-violet-600" onclick="GetCreateForm()">
+  <div class="px-4 w-28 h-12 flex justify-center items-center space-x-3 bg-violet-700 rounded-xl hover:cursor-pointer hover:bg-violet-600" onclick="GetCreateForm()">
     <svg class="text-neutral-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-plus-icon lucide-circle-plus"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
-    <p class="text-neutral-200 font-semibold">Create</p>
+    <p class="text-neutral-200 font-bold">Create</p>
   </div>
 
   <!-- search bar -->
@@ -15,9 +15,51 @@
   </form>
 
   <!-- notifications buttons -->
-  <div class="p-1 w-10 h-10 bg-violet-700 rounded-md hover:cursor-pointer hover:bg-violet-600">
-    <svg class="w-full h-full text-neutral-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell-icon lucide-bell"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+  <div id="notif-wrapper" class="relative">
+    <div class="relative p-1 mr-5 w-10 h-10 bg-violet-700 rounded-md hover:cursor-pointer hover:bg-violet-600" onclick="toggleNotifications()" id="notif-btn">
+      <svg class="w-full h-full text-neutral-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+    </div>
+
+    <!-- Dropdown Panel -->
+    <div id="notif-dropdown" class="hidden absolute top-full right-0 mt-2 w-[650px] max-h-[800px] overflow-y-auto bg-neutral-600 rounded-lg shadow-xl z-50">
+
+      <div class="py-5 px-10 w-full flex justify-between items-end border-b border-b-neutral-400">
+        <p class="text-white font-semibold text-lg">Notifications</p>
+        <p class="text-blue-500 font-semibold text-lg">Clear all</p>
+      </div>
+
+      <div id="notifications-cont" class="w-full h-full">
+
+        <div class="px-8 py-6 w-full flex justify-between items-center border-b border-neutral-400"> 
+          <img class="w-10" src="~/assets/user-icon-placeholder.png" alt="placeholder-icon">
+          <div class="-ml-5 px-5 flex flex-col justify-center items-start">
+            <p class="text-neutral-300 font-semibold text-md"><span class="text-blue-400 font-bold text-lg">Georgi karadakov</span> invited you to his whiteboard.</p>
+            <div class="pt-4 flex justify-start items-center space-x-4">
+              <div class="py-1 w-32 flex justify-center items-center bg-indigo-500 rounded-sm hover:cursor-pointer hover:bg-indigo-400">
+                <p class="text-white font-semibold text-md">Accept</p>
+              </div>
+              <div class="py-1 w-32 flex justify-center items-center bg-neutral-500 rounded-sm hover:cursor-pointer hover:bg-neutral-400">
+                <p class="text-neutral-200 font-bold text-md">Decline</p>
+              </div>
+            </div>
+          </div>
+          <p class="-ml-4 text-neutral-400">5 min ago</p>
+         </div>
+
+        <div class="px-8 py-6 w-full flex justify-between items-center border-b border-neutral-400"> 
+          <img class="w-10" src="~/assets/user-icon-placeholder.png" alt="placeholder-icon">
+          <p class="text-neutral-300 font-semibold text-md"><span class="text-white font-bold text-lg">Georgi karadakov</span> mentioned you in <span class="text-blue-400 font-bold text-lg">Test's board</span></p>
+          <p class="text-neutral-400">30 min ago</p>
+         </div>
+      </div>
+
+      <div class="p-3 text-blue-500 text-md hover:underline text-center cursor-pointer">View all notifications</div>
+
+    </div>
   </div>
 </div>
 
+<script src="~/lib/signalr/signalr.js"></script>
+<script type="module" src="~/js/notificationClient.js"></script>
 <script src="~/js/createWhiteboard.js"></script>
+<script type="module" src="~/js/notificationsDropDown.js"></script>
