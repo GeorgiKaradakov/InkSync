@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 
-DotNetEnv.Env.LoadMulti(new[] { "../../InkSync.Infrastructure/.env.infra", "./.env.present" });
+DotNetEnv.Env.LoadMulti(new[] { "../../.env.infra", "../../.env.present" });
 var builder = WebApplication.CreateBuilder(args);
 
 //add jwt bearer
